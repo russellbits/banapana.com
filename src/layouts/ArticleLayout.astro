@@ -1,0 +1,50 @@
+---
+import { get_section_properties } from '@scripts/banapana_config.js'
+import Layout from '../layouts/Layout.astro'
+import ArticleCover from '../components/ArticleCover.astro'
+import ArticleStats from '../components/ArticleStats.astro'
+import Tags from '../components/Tags.astro'
+
+const { article } = Astro.props
+const { section_label, section_color } = get_section_properties(article.section)
+
+// 1. Map out all potential cover images in your articles directory
+const coverImages = import.meta.glob<{ default: any }>('/src/content/articles/**/media/cover.jpg');
+
+// 2. Build the string key to search the glob map (using article.slug)
+const article_cover_url = `/src/content/articles/${article.slug}/media/cover.jpg`;
+
+// 3. Resolve the actual Vite asset object (or default to null if missing)
+const resolvedCoverImage = coverImages[article_cover_url]
+  ? (await coverImages[article_cover_url]()).default
+  : null;
+
+// 4. Construct your CSS string safely. If resolvedCoverImage exists,
+// use its .src property, otherwise use a fallback or let it be empty.
+const article_cover_css_url = resolvedCoverImage
+  ? `url("${resolvedCoverImage.src}")`
+  : 'none';
+---
+<Layout>
+    <!-- Full screen width (100%) -->
+    <ArticleCover
+        title={article.title}
+        subtitle={article.subtitle}
+        published={article.published}
+        coverImage={article_cover_css_url}
+        section={section_label}
+        sectionColor={section_color}
+    />
+    <!-- Content width (960px max) -->
+    <article>
+        <ArticleStats
+            author={article.author}
+            word_count={article.word_count}
+            published={article.published}
+            section_label={section_label}
+            section_color={section_color}
+        />
+        <Tags tags={article.tags} sectionColor={section_color} />
+        <slot />
+    </article>
+</Layout>

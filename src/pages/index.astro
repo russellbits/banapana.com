@@ -1,0 +1,26 @@
+---
+// import banapanaLogo from '../assets/images/banapana.png';
+import Layout from '../layouts/Layout.astro';
+import SiteIndex from '@components/SiteIndex.astro';
+import BasicHeader from '@components/BasicHeader.astro';
+import FeaturedArticleHero from '@components/FeaturedArticleHero.astro';
+
+---
+
+<Layout>
+    <FeaturedArticleHero />
+    <section id="index">
+        <SiteIndex />
+    </section>
+</Layout>
+
+<style>
+#title {
+    text-align: center;
+    padding: 2rem;
+}
+#title img {
+    width: 450px;
+    margin: 0 auto;
+}
+</style>

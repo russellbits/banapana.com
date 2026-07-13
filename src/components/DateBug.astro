@@ -1,0 +1,63 @@
+---
+const { timestamp, sectionColor } = Astro.props;
+const months = [
+	'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+	'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+];
+const bugBGColor = sectionColor || `94, 192, 53`;
+const isValidDate = timestamp && !isNaN(Date.parse(timestamp));
+const targetDate = isValidDate ? new Date(timestamp) : new Date();
+const day = targetDate.getDate();
+const month = months[targetDate.getMonth()];
+---
+<div class="date-button-container">
+	<div class="date-button-border"></div>
+	<div class="date-button">
+		<div class="day">{day}</div>
+		<div class="month">{month}</div>
+	</div>
+</div>
+
+<style define:vars={{ bugBGColor }}>
+	.date-button-container {
+		margin: 3px 0;
+		z-index: 1300;
+	}
+	.date-button {
+		width: 50px;
+		height: 50px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		border-radius: 50%;
+		background-color: rgba(var(--bugBGColor), 1);
+		transform: rotate(-4deg) scale(1.6);
+	}
+	.day {
+		font: 24px 'Trebuchet MS';
+		color: white;
+		letter-spacing: 0;
+		margin-top: -3px;
+		text-align: center;
+	}
+	.month {
+		font: 14px 'Trebuchet MS';
+		color: white;
+		margin-top: -4px;
+		text-align: center;
+		text-transform: uppercase;
+	}
+	@media (max-width: 480px) {
+		.date-button {
+			width: 48px;
+			height: 48px;
+		}
+		.day {
+			font-size: 26px;
+		}
+		.month {
+			font-size: 13px;
+			margin-top: -6px;
+		}
+	}
+</style>

@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets'
+import DateBug from 'src/components/DateBug.astro'
+import SectionTab from 'src/components/SectionTab.astro'
+import genericCover from 'src/assets/images/cover-generic.jpg'
+
+const { title, subtitle, published, coverImage, section = 'banapana', sectionColor = '94, 192, 53' } = Astro.props
+
+const cleanCoverUrl = coverImage || genericCover.src;
+---
+
+<div id="hero">
+    <SectionTab section={section} rotation={Math.floor(Math.random() * 9) - 4} />
+    <div class="layout datebug"><DateBug timestamp={published} sectionColor={sectionColor} /></div>
+	<a class="logo" href="/"><img src="/images/banapana-logo.png" width="320" alt="Banapana" /></a>
+	<h1>{title}</h1>
+	<h2>{subtitle}</h2>
+	<!-- <div class="gradient-overlay"></div> -->
+	<div class="backdrop" style={`background-image: ${cleanCoverUrl}`}></div>
+</div>
+
+<style>
+#hero {
+    position: relative;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    /* Force full viewport coverage */
+    width: 100vw;
+    height: 80vh;
+    margin: 0;
+    padding: 0;
+
+    /* Structural fallbacks */
+
+    overflow: hidden;
+}
+
+#hero .backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+	background-position: center;
+	animation: pulse 8s ease-in-out infinite;
+	transform: scale(1.1);
+	z-index: 500;
+	filter: brightness(0.5);
+}
+
+#hero .logo {
+	z-index: 900;
+}
+
+#hero h1, #hero h2 {
+    font-family: 'Roboto Slab', serif;
+    color: #fff;
+	line-height: 1;
+	width: 70vw;
+	margin: 20px auto 0 auto;
+	z-index: 800;
+}
+
+#hero h1 {
+    font-size: clamp(38px, 8vw, 72px);
+    font-weight: 900;
+    letter-spacing: 4px;
+	text-transform: uppercase;
+	text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.5);
+	animation:
+		glow 3s ease-in-out infinite,
+		slideIn 1s ease-out 0.3s both;
+}
+
+#hero h2 {
+	font-size: clamp(14px, 4vw, 24px);
+	font-weight: 500;
+	margin: 10px auto 0 auto;
+	text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+#hero .datebug {
+	position: absolute;
+	top: 40px;
+	right: 40px;
+	z-index: 700;
+}
+
+.gradient-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(
+		135deg,
+		rgba(20, 0, 60, 0.7) 0%,
+		rgba(80, 0, 40, 0.6) 25%,
+		rgba(120, 20, 60, 0.5) 50%,
+		rgba(80, 0, 40, 0.6) 75%,
+		rgba(20, 0, 60, 0.7) 100%
+	);
+	background-size: 400% 400%;
+	animation: gradientShift 10s ease infinite;
+}
+
+@keyframes gradientShift {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0deg);
+		opacity: 0.6;
+	}
+	50% {
+		transform: translateY(-20px) rotate(180deg);
+		opacity: 1;
+	}
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.05);
+	}
+}
+
+@keyframes slideIn {
+	0% {
+		transform: translateY(30px);
+		opacity: 0;
+	}
+	100% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+</style>

@@ -1,0 +1,70 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import ArticlePreview from '@components/ArticlePreview.astro'
+import BasicHeader from '@components/BasicHeader.astro'
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allArticles = await getCollection('articles');
+
+  // 1. Gather all tags from all articles, flattening array properties and skipping undefined values
+  const allTags = allArticles.flatMap(article => article.data?.tags || []);
+
+  // 2. Filter out duplicates to generate a unique list of tags
+  const uniqueTags = [...new Set(allTags)];
+
+  // 3. Map over each unique tag to create a dedicated route configuration
+  return uniqueTags.map(tag => {
+    // Filter down to only the articles containing this specific tag
+    const filteredArticles = allArticles.filter(article =>
+      article.data?.tags?.includes(tag)
+    );
+
+    return {
+      params: { tag },
+      props: { articles: filteredArticles }
+    };
+  });
+}
+
+const { tag } = Astro.params;
+const { articles } = Astro.props;
+
+// Sort the pre-filtered articles from newest to oldest by timestamp
+const sortedArticles = articles.sort((a, b) =>
+  new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
+);
+---
+<Layout pageTitle={tag}>
+    <BasicHeader tag={tag} />
+    <div class="archive-container">
+        {sortedArticles.map((article) => {
+            // 1. Variable declarations require explicit curly brace function bodies
+            const safeId = article.id || article.slug || article.url?.split('/').pop() || '';
+
+            // 2. You must explicitly state "return" when using code blocks in loops
+            return (
+                <ArticlePreview
+                title={article.data?.title || article.frontmatter?.title}
+                subtitle={article.data?.subtitle || article.frontmatter?.subtitle}
+                link={safeId}
+                section={article.data?.section || article.frontmatter?.section}
+                author={article.data?.author || article.frontmatter?.author}
+                published={article.data?.published || article.frontmatter?.published}
+                />
+            );
+        })}
+    </div>
+</Layout>
+
+<style>
+/* Reusing your scannable grid styling from the archive page */
+.archive-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  max-width: calc((200px * 4) + (16px * 3));
+  margin-inline: auto;
+  margin-top: 24px;
+}
+</style>

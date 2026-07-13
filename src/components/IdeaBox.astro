@@ -1,0 +1,182 @@
+---
+interface Props {
+  side?: 'left' | 'right';
+}
+
+const { side = 'right' } = Astro.props;
+
+// Calculate dynamic styles server-side
+const dynamicStyles = `
+  float: ${side};
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  ${side === 'right'
+    ? 'margin-right: -0.5rem; margin-left: 1rem;'
+    : 'margin-left: -0.5rem; margin-right: 1rem;'}
+`;
+---
+
+<div class="idea-box" style={dynamicStyles} data-side={side}>
+    <div class="badge-container">
+        <div class="badge-bg-outer"></div>
+        <div class="badge-bg-inner"></div>
+        <svg class="badge-icon" viewBox="0 0 51 80" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#FFFFFF" stroke-width="3" fill="none">
+                <path d="M25.5,1 C32.54,1 38.92,3.88 43.53,8.55 C48.14,13.22 51,19.66 51,26.78 C51,34.16 47.16,39.56 42.91,45.37 C42.76,45.57 42.62,45.77 42.47,45.97 C36.86,53.66 36.73,57.54 36.72,61.5 L36.72,67 L14.27,67 L14.27,61.42 C14.27,57.57 13.14,50.14 8.62,46.1 C3.33,41.38 0,34.47 0,26.78 C0,19.66 2.85,13.22 7.46,8.55 C12.07,3.88 18.45,1 25.5,1 Z" />
+                <path d="M35.22,9.61 C36.59,10.08 37.85,10.81 38.94,11.74 C40.03,12.67 40.96,13.81 41.65,15.09" />
+                <path d="M28.59,64.94 L28.59,32.53 C28.46,31.05 28.91,29.61 29.85,28.47 C30.79,27.34 32.11,26.64 33.56,25.52 C36.57,25.25 39.22,27.57 39.47,30.58 C39.73,33.63 37.5,36.33 34.5,36.59 C34.34,36.6 34.18,36.61 34.03,36.61 L17.96,36.66 C15.14,36.66 12.76,34.41 12.52,31.55 C12.39,30.06 12.84,28.62 13.78,27.48 C14.72,26.34 16.05,26.64 17.5,25.52 C20.52,25.25 23.17,27.58 23.42,30.59 L23.42,65.5" />
+            </g>
+            <g fill="#FFFFFF" transform="translate(14, 70)">
+                <rect x="0" y="0" width="23" height="2.5" rx="1.2" />
+                <rect x="3.2" y="4" width="16.5" height="2.5" rx="1.2" />
+                <rect x="5.9" y="8" width="11.8" height="2.5" rx="1.2" />
+            </g>
+        </svg>
+    </div>
+    <div class="copy">
+        <slot/>
+    </div>
+</div>
+
+<style is:global>
+  /* The self-expanding container */
+  .idea-box {
+    --bg-color: #3AB7F4;
+    --border-inner: #FFFFFF;
+    --border-outer: #00B9FA;
+    position: relative;
+    width: 450px; /* Set fixed width as requested */
+    margin-top: 40px; /* Gives room for the protruding lightbulb */
+    box-sizing: border-box;
+
+    /* Background and outer thick border */
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-outer);
+    border-radius: 27px;
+
+    /* Padding for the interior text */
+    padding: 30px 40px 30px 30px;
+    color: white;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+
+  /* White interior border ring simulation */
+  .idea-box::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    border: 3px solid var(--border-inner);
+    border-radius: 22px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Container for the lightbulb badge anchoring it to the top-right */
+  .badge-container {
+      position: absolute;
+      top: -46px;
+      width: 96px;
+      height: 96px;
+      z-index: 2;
+    }
+
+    .idea-box[data-side="right"] .badge-container {
+      right: -14px;
+      left: auto;
+    }
+
+    .idea-box[data-side="left"] .badge-container {
+      left: -14px;
+      right: auto;
+    }
+
+  /* Circular background shapes matching your original design curves */
+  .badge-bg-outer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-color);
+    border: 12px solid var(--border-outer);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+
+  .badge-bg-inner {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    border: 3px solid var(--border-inner);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+
+  /* Isolated lightbulb placement */
+  .badge-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+  }
+
+  /*
+    In Astro, :global() works exactly like Svelte to target
+    the Markdown elements parsed inside the slot.
+  */
+  .idea-box .copy h1,
+  .idea-box .copy h2,
+  .idea-box .copy h3,
+  .idea-box .copy h4,
+  .idea-box .copy h5,
+  .idea-box .copy h6 {
+    font-family: Inter, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0 0 0.75rem;
+    color: #fff;
+    padding-right: 40px;
+    line-height: 1.3;
+    clear: none;
+  }
+
+  .idea-box .copy p {
+    color: #fff;
+    text-indent: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .idea-box .copy ul,
+  .idea-box .copy ol {
+    margin: 0 0 0.5rem;
+    padding-left: 1.2rem;
+  }
+
+  .idea-box .copy li {
+    margin-bottom: 0.25rem;
+  }
+
+  .idea-box .copy a,
+  .idea-box .copy a:link,
+  .idea-box .copy a:visited {
+    color: rgba(255, 255, 255, 1);
+    text-decoration-color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      float: none !important;
+      width: 100% !important;
+      margin: 1rem 0 !important;
+      clear: both;
+    }
+  }
+</style>

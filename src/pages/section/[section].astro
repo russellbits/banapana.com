@@ -1,0 +1,95 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro'
+import ArticlePreview from '@components/ArticlePreview.astro'
+import BasicHeader from '@components/BasicHeader.astro'
+import { getCollection } from 'astro:content';
+import { get_section_properties } from '@scripts/banapana_config.js'
+
+export async function getStaticPaths() {
+  const allArticles = await getCollection('articles');
+
+  // Define your six official snake_case sections
+  const officialSections = [
+    'fabertising',
+    'its_thinking', // matches frontmatter string
+    'mind_control',
+    'made_you_look',
+    'design_science',
+    'social_butterfly',
+    'banapana'
+  ];
+
+  // Map over each section to generate the static routes
+  return officialSections.map(sectionSlug => {
+    const filteredArticles = allArticles.filter(article =>
+      article.data?.section === sectionSlug
+    );
+
+    return {
+      params: { section: sectionSlug },
+      props: { articles: filteredArticles }
+    };
+  });
+}
+
+const { section } = Astro.params;
+const { articles } = Astro.props;
+
+// Use your existing helper script to translate snake_case into the clean visual title and color
+const section_properties = get_section_properties(section);
+const displayTitle = section_properties?.label || section.replace('_', ' ');
+
+// Sort the section posts by publication date (Newest to Oldest)
+const sortedArticles = articles.sort((a, b) =>
+  new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
+);
+---
+<PageLayout pageTitle={displayTitle}>
+    <BasicHeader section={section} />
+    <div class="archive-container">
+        {sortedArticles.length === 0 ? (
+        <p class="no-posts">No articles published under this department yet.</p>
+        ) : (
+        sortedArticles.map((article) => {
+            const safeId = article.id || article.slug || article.url?.split('/').pop() || '';
+
+            return (
+            <ArticlePreview
+                title={article.data?.title || article.frontmatter?.title}
+                subtitle={article.data?.subtitle || article.frontmatter?.subtitle}
+                link={safeId}
+                section={article.data?.section || article.frontmatter?.section}
+                author={article.data?.author || article.frontmatter?.author}
+                published={article.data?.published || article.frontmatter?.published}
+            />
+            );
+        })
+        )}
+    </div>
+</PageLayout>
+
+<style>
+header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+}
+/* Keeping your layout structure perfectly unified across pages */
+.archive-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+  max-width: calc((200px * 4) + (16px * 3));
+  margin-inline: auto;
+  margin-top: 24px;
+}
+
+.no-posts {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  margin-top: 2rem;
+}
+</style>

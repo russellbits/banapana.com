@@ -1,0 +1,33 @@
+---
+const { tags, sectionColor } = Astro.props
+---
+
+<div id="tags">
+    {tags && tags.map((tag, index) => (
+        <a class="tag" href={`/tags/${tag.replace(/\s+/g, '+')}`}>
+        {tag.replace(/\+/g, ' ').replace(/\_/g, ' ')}
+        </a>
+    ))}
+</div>
+
+<style define:vars={{ sectionColor }}>
+#tags {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+#tags a.tag {
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: bold;
+    font-family: 'Fira Sans', sans-serif;
+    color: white;
+    background-color: rgb(var(--sectionColor));
+    padding: 0 10px;
+    margin: 3px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+</style>

@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: any;
+  alt?: string;       // Explicitly optional for your users
+  caption?: string;   // Optional caption
+}
+
+const { src, caption, alt } = Astro.props;
+
+// 1. Resolve text exactly per your rules
+const hasCaption = !!caption;
+const hasAlt = !!alt;
+
+// If only caption is supplied, alt gets that value.
+// If neither is supplied, it becomes a valid empty string (decorative image spec).
+const finalAlt = alt || caption || "";
+const finalCaption = caption || alt || "";
+
+const width = src?.width;
+const height = src?.height;
+const isPortrait = height && width ? height > width : false;
+
+const hasAnyText = hasCaption || hasAlt;
+---
+
+<figure class={isPortrait ? 'is-portrait' : ''}>
+  {/* By assigning finalAlt directly, Astro always sees a defined string asset,
+    even if it's an empty one (""), which satisfies the accessibility compiler.
+  */}
+  <Image src={src} alt={finalAlt} />
+
+  <figcaption class={!hasAnyText ? 'hide-caption' : ''}>
+    {finalCaption}
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    width: 100%;
+    margin: 2rem 0;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  figure.is-portrait {
+    width: 50%;
+    float: left;
+    margin-top: 0;
+    margin-right: 1rem;
+  }
+
+  figure :global(img) {
+    width: 100% !important;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  figcaption {
+    font-size: 0.9rem;
+    color: #666;
+    text-align: left;
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  figcaption.hide-caption {
+    display: none;
+  }
+</style>

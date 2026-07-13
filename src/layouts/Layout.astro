@@ -1,0 +1,25 @@
+---
+import Menu from '../components/Menu.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_INFO } from "@scripts/banapana_config.js";
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="stylesheet" href="/styles/global.css" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{SITE_INFO.title}</title>
+	</head>
+	<body>
+	<Menu />
+	<slot />
+	<Footer />
+	<script>
+	import "../scripts/menu.js";
+  </script>
+	</body>
+</html>

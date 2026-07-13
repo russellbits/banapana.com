@@ -1,0 +1,102 @@
+/*
+░█░█░█▀▄░█▀▀░█▀▄░█░░░▀█▀░█▀█░█░█░█▀▀░░░░█▀▀░█▀▀░█▀▀
+░█░█░█▀▄░█▀▀░█▀▄░█░░░░█░░█░█░█▀▄░▀▀█░░░░█░░░▀▀█░▀▀█
+░▀▀▀░▀▀░░▀▀▀░▀░▀░▀▀▀░▀▀▀░▀░▀░▀░▀░▀▀▀░▀░░▀▀▀░▀▀▀░▀▀▀
+
+An opinionated attempt to improve the clarity of hyperlinks as punctuation.
+*/
+
+:root {
+  --linktip-background: #333;
+  --linktip-color: #fff;
+  --linktip-padding: 6px 12px;
+  --linktip-border-radius: 4px;
+  --linktip-font-size: 0.85rem;
+  --link-color: #007bff;
+  --link-pill-text-color: #fff;
+  --link-pill-background: var(--link-color);
+}
+
+/* ── Base Reset & Layout ────────────────────────────────────────── */
+a {
+  color: var(--link-color);
+  cursor: pointer;
+  text-decoration: dotted;
+
+  /* Using inline-flex keeps the layout flow standard,
+     while allowing us to perfectly isolate the pseudo-elements */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+a:hover {
+    /* More modern default transition than snap on or off */
+    text-decoration: underline;
+    filter: brightness(0.8); /* Darkens any color by exactly 20% */
+    transition: filter 0.2s ease; /* Animation */
+}
+
+/* ── Pill-style Destination Badges (Always Visible) ─────────────── */
+a[data-destination]::after {
+  content: attr(data-destination);
+  font-size: 0.7rem;
+  font-weight: normal;
+  font-family: monospace;
+  color: var(--link-pill-text-color);
+  background-color: var(--link-pill-background);
+  padding: 2px 8px;
+  border-radius: 20px;
+  line-height: 1;
+  white-space: nowrap;
+
+  /* CRITICAL FOR PILL VISIBILITY: Force layout allocation */
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ── Attribute-based Linktips ───────────────────────────────────── */
+a[data-linktip] {
+  position: relative; /* Anchors the tooltip bubble to the link */
+}
+
+/* The linktip bubble */
+a[data-linktip]::before {
+  content: attr(data-linktip);
+  position: absolute;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  z-index: 100;
+
+  /* Typography */
+  color: var(--linktip-color);
+  font-size: var(--linktip-font-size);
+  font-family: sans-serif;
+  white-space: nowrap;
+
+  /* ── THE 9-SLICE BORDER IMAGE TRICK ── */
+  /* 1. Point to your new file */
+  border-image-source: url('linktip-bubble.svg');
+
+  /* 2. Slice the SVG 8px from the top/sides, and 14px from the bottom to catch the arrow */
+  border-image-slice: 8 8 14 8 fill;
+
+  /* 3. Tell the browser how thick the border frame should render on screen */
+  border-image-width: 8px 8px 14px 8px;
+
+  /* Padding inside the bubble so the text doesn't touch the edges */
+  padding: 4px 8px;
+
+  /* Hidden State & Smooth Transition */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+/* Hover States (Trigger Visibility & Lift Animation) */
+a[data-linktip]:hover::before {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}

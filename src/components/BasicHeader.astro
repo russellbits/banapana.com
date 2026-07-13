@@ -1,0 +1,59 @@
+---
+import { get_section_properties } from '@scripts/banapana_config.js'
+import { SITE_INFO } from '@scripts/banapana_config.js'
+import BanapanaLogo from '@components/BanapanaLogo.astro'
+
+interface Props {
+  tag?: string; // Plain text label string
+  section?: string;          // Plain text URL string
+}
+
+const { tag, section } = Astro.props
+const { section_label, section_color = '94, 192, 53', section_hexColor = '#5EC035' } = get_section_properties(section)
+const section_color_css = `rgb(${section_color})`
+const tag_label = tag ? tag.replaceAll('_', ' ') : 'tag'
+const current_path = Astro.url.pathname
+
+/* State checks */
+let isHome = current_path === '/' || current_path === ''
+let isTag = typeof tag === 'string';
+let isSection = typeof section === 'string'
+---
+<header>
+    <div id="logo">
+        <BanapanaLogo section_hexColor={section_hexColor} width={'450px'} />
+    </div>
+    <div>
+      {isTag && (
+        <h1>Articles tagged with <span style="color: rgb(var(--color-banapana_green))">{tag_label}</span></h1>
+      )}
+
+      {isSection && (
+        <h3>Dept of</h3>
+        <h1><span style={`color: ${section_color_css}`}>{section_label}</span></h1>
+      )}
+    </div>
+</header>
+
+<style>
+header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+}
+header #logo {
+    width: 450px;
+    margin: 1.8rem;
+}
+header h1 {
+    margin: 0;
+}
+header h3 {
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    margin: 0;
+    margin-bottom: -0.5rem;
+}
+</style>

@@ -1,0 +1,191 @@
+---
+import { getEntry } from 'astro:content';
+import { SITE_INFO, get_section_properties } from '@scripts/banapana_config.js';
+
+const featured_slug = SITE_INFO.featured_article;
+const article = await getEntry('articles', featured_slug);
+
+if (!featured_slug) {
+  throw new Error("FeaturedArticle Component Error: 'featured_article' key is missing or undefined in SITE_INFO.");
+}
+
+if (!article) {
+  throw new Error(`FeaturedArticle Component Error: Could not find an article with the slug "${featured_slug}" in src/content/articles/`);
+}
+
+const { title, published, summary, section } = article.data;
+const section_props = get_section_properties(section);
+
+let cover_image_path = '';
+try {
+  const image_module = await import(`../content/articles/${featured_slug}/media/cover.jpg`);
+  cover_image_path = typeof image_module.default === 'object'
+      ? image_module.default.src
+      : image_module.default;
+} catch (e) {
+  // Graceful fallback to your default asset path if specific media is missing
+  try {
+    const fallback_module = await import('../assets/images/cover-generic.jpg');
+    cover_image_path = fallback_module.default;
+  } catch (err) {
+    console.error("FeaturedArticle Error: Cover image and fallback assets both missing.");
+  }
+}
+
+const parsed_date = published instanceof Date ? published : new Date(published);
+const is_valid_date = !isNaN(parsed_date.getTime());
+
+const formatted_date = is_valid_date
+  ? parsed_date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  : 'No Date';
+
+const machine_date = is_valid_date ? parsed_date.toISOString() : '';
+---
+
+<div id="logo">
+<!-- This needs to eventually be the SVG adjustable version -->
+    <a href="https://banapana.com">
+        <img src="/images/banapana-logo.png" width="450" alt="Banapana Homepage Link" />
+    </a>
+    <h3>Our Minds on Media</h3>
+</div>
+
+<section class="hero-layout" style={`--section-rgb: ${section_props.section_color};`}>
+    <div class="hero-container">
+
+        <div class="hero-image-pane">
+            <img src={cover_image_path} alt={`Cover illustration for ${title}`} loading="eager" />
+        </div>
+
+        <div class="hero-content-pane">
+            <span class="section-label">Dept. of {section_props.section_label}</span>
+            <h1>
+                <a href={`/articles/${featured_slug}`}>{title}</a>
+            </h1>
+
+            <time datetime={formatted_date}>{formatted_date}</time>
+
+            <p class="summary">{summary}</p>
+
+            <a href={`/articles/${featured_slug}`} class="read-more-link">
+                Read more <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+    <!-- end hero-content-pane -->
+    </div>
+
+</section>
+
+<style>
+#logo {
+    width: 100vw;
+    text-align: center;
+    margin: 1.5rem auto;
+}
+
+#logo h3 {
+    margin-top: 0;
+}
+
+.hero-layout {
+    width: 100%;
+    background-color: rgb(var(--section-rgb));
+    color: #ffffff; /* High contrast text on top of section backgrounds */
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+}
+
+.hero-container {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 3fr 2fr; /* Strict 2/5 and 3/5 structural split */
+    gap: 16px;
+}
+
+.hero-image-pane {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.hero-image-pane img {
+    max-height: 450px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.hero-content-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: baseline;
+  }
+
+.hero-content-pane h1 {
+    font-family: 'Roboto Slab', serif;
+    color: #fff;
+    line-height: 1;
+    margin: 10px auto 0 auto;
+    z-index: 800;
+}
+
+.hero-content-pane h1 a {
+    text-decoration: none;
+    transition: filter 0.2s ease;
+}
+
+.hero-content-pane h1 a:hover {
+    filter: brightness(0.8); /* System hardware acceleration uses exactly 20% darkening */
+}
+
+.section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    opacity: 0.9;
+    margin: 0.5rem 0 0 0;
+}
+
+time {
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin: 0.8rem 0;
+    display: block;
+}
+
+.summary {
+    color: #ffffff;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0 0 1.5rem 0;
+    opacity: 0.95;
+    max-width: 42ch;
+}
+
+.read-more-link {
+    display: inline-block;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    margin: 20px 0;
+    transition: filter 0.2s ease;
+  }
+
+.read-more-link:hover {
+    filter: brightness(0.8);
+}
+
+/* Responsive Fallback: Collapses to a single vertical column on mobile screens */
+@media (max-width: 768px) {
+    .hero-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .summary {
+        max-width: 100%;
+    }
+}
+</style>

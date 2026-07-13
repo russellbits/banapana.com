@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content'
+import ArticleLayout from '../../layouts/ArticleLayout.astro'
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles')
+
+  return articles.map(entry => {
+    return {
+      params: { slug: entry.id },
+      props: { entry },
+    };
+  });
+}
+
+const { entry } = Astro.props
+const { Content } = await render(entry)
+const rawText = entry.body || ''
+const cleanText = rawText.replace(/[#*`\-_\[\]\(\)]/g, '').trim()
+const word_count = cleanText ? cleanText.split(/\s+/).length : 0
+
+const articleData = {
+  ...entry.data,          // Spreads all frontmatter properties (title, tags, summary, etc.)
+  slug: entry.id,         // Injects the folder ID/slug
+  word_count: word_count,   // Injects the calculated word count
+}
+---
+
+<ArticleLayout article={articleData}>
+  <Content />
+</ArticleLayout>

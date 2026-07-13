@@ -1,0 +1,111 @@
+---
+import { get_section_properties } from '@scripts/banapana_config.js'
+import { Image } from 'astro:assets';
+import genericCover from '../assets/images/cover-generic-preview.jpg';
+
+const { title, link, subtitle, section, author, published } = Astro.props;
+
+const sectionProps = get_section_properties(section);
+const section_name = sectionProps.section_label;
+const section_color = sectionProps.section_color;
+const cleanLink = link.startsWith('/') ? link : `/articles/${link}`;
+const date = new Date(published);
+const formattedDate = date.toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+}).toUpperCase(); // Results in "DEC 19, 2023"
+
+/**
+ * Scan the articles folder for all cover previews at build time.
+ */
+const coverImages = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/articles/*/media/cover-preview.jpg',
+  { eager: true }
+);
+
+// Match this specific article's ID/folder to its image asset
+const targetImagePath = `/src/content/articles/${link}/media/cover-preview.jpg`;
+const coverImageAsset = coverImages[targetImagePath]?.default || genericCover;
+---
+
+<div class="articlePreview">
+    {coverImageAsset && <a href={cleanLink}><Image src={coverImageAsset} alt={`Cover for ${title}`} width={600} height={400} /></a>}
+    <h1><a href={cleanLink}>{title}</a></h1>
+    {section_name && <h3><a href={`/section/${section}`}>Dept. of {section_name}</a></h3>}
+    {subtitle && <h2>{subtitle}</h2>}
+
+    <p>{formattedDate} ☕️ {author}</p>
+</div>
+
+<!-- Note to self: this variable injection isn't doing anything here; I want to remember the technique. -->
+<style define:vars={{ section_color }}>
+.articlePreview {
+    font-size: 12px;
+    font-family: sans-serif;
+    line-height: 0.9rem;
+    max-width: 300px;
+    margin: 0.5rem;
+    padding: 0;
+}
+
+.articlePreview img {
+    width: 300px;
+    height: auto;
+    background-color: rgb(var(--section_color));
+    background-size: cover;
+    margin-bottom: 10px;
+}
+
+.articlePreview h1, h2, h3, p {
+    line-height: 1.5rem;
+    text-indent: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.articlePreview h1 {
+    font-family: 'Roboto Slab', serif;
+    font-size: 1.7rem;
+    line-height: 1.7rem;
+    margin-bottom: 0.7rem;
+}
+
+.articlePreview h1 a {
+    color: rgb(var(--section_color));
+    text-decoration: none;
+}
+
+.articlePreview h1 a:hover {
+    text-decoration: underline;
+}
+
+.articlePreview h2 {
+    color: #666;
+    font-weight: normal;
+    font-size: 1.1rem;
+}
+
+.articlePreview h3 {
+    color: rgb(var(--section_color));
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.articlePreview h3 a {
+    color: rgb(var(--section_color));
+    text-decoration: none;
+}
+
+.articlePreview h3 a:hover {
+    color: rgb(var(--section_color));
+    text-decoration: underline;
+}
+
+.articlePreview p {
+    font-family: sans-serif;
+    font-weight: bold;
+    color: #666;
+    font-size: 0.8rem;
+}
+</style>
