@@ -10,7 +10,9 @@ modified: 2026-06-17
 published: 2026-06-17
 status: published
 ---
-import Figure from '@components/Figure.astro';
+import Figure from '@components/Figure.astro'
+import figure_1 from './media/figure-1.png'
+import figure_2 from './media/figure-2.png'
 
 # The Ghost in the Ledger
 
@@ -20,7 +22,7 @@ If you have ever stared at the potential of a blinking cursor, prepared to recei
 
 To understand the scale of this rupture, one must first look at what a vast collection of modern economic thinkers *actually agree on*. For all their ferocious debates over interest rates, tax policy, and the virtues of the free market, it's fair to say that *most* mainstream economists share a remarkably unified view of their model. They see the world through a concept known as the [Circular Flow Model](https://en.wikipedia.org/wiki/Circular_flow_of_income). It is an elegant, self-contained perpetual-motion machine. In this model, households provide labor and capital to firms; firms use that labor and capital to produce goods and services; and money spins in the opposite direction to pay for it all.
 
-<Figure caption="The Economics 101 textbook example of the Circular Flow Digram." src="./media/figure-1.png" />
+<Figure caption="The Economics 101 textbook example of the Circular Flow Digram." src={figure_1} />
 
 Within this symmetrical loop, two foundational economic assumptions hold the entire apparatus together. The first is *Rationality*—the idea that individual actors possess consistent preferences and will, as best they can, calculate the choice that maximizes their personal well-being. The second is the belief that value is fundamentally subjective, created entirely by the human mind. If human beings want a lot of something, it becomes scarce. If humans randomly changed their preferences from a car to a pile of dirt and then moments later a toaster, none of this works. And if firms automate the labor required to make products that fulfill those preferences, that scarcity should be reduced.
 
@@ -32,7 +34,7 @@ It is a comforting, mathematical vision of human progress. And it is currently c
 
 Where the model first begins to fray, we must look at the critical element that it leaves out. A standard introductory economics textbook will discuss the scarcity of time, labor, and financial capital. You will find almost no mention of *energy*. There is a school of thought called [Biophysical Economics](https://en.wikipedia.org/wiki/Thermoeconomics), founded by [Nicholas Georgescu-Roegen](https://en.wikipedia.org/wiki/Nicholas_Georgescu-Roegen) in 1971 who compared the circular flow model to a locomotive that must be driven by the exchange of tickets and money between passengers and conductors, entirely ignoring the coal and smoke.
 
-<Figure caption="The Circular Flow Diagram with the Biosphere taken into account." src="./media/figure-2.png" />
+<Figure caption="The Circular Flow Diagram with the Biosphere taken into account." src={figure_2} />
 
 Traditional economics has long treated nature as a passive passenger—just another column on a spreadsheet under "Land" or "Raw Materials." If oil gets scarce, the model assumes that the invisible hand of the market mechanism will incentivize humans to invent a clever substitute, like solar panels or fusion reactors. The system assumes infinite growth is possible because human ingenuity is the primary driver of value and that value system is in a vacuum.
 

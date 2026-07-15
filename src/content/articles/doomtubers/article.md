@@ -3,7 +3,7 @@ title: Doomtubers
 subtitle: "Broadcast Cult"
 author: R.E. Warner
 summary: "A Beijing educator's viral doomsday predictions expose something older than YouTube: the platform's incentive structure doesn't just host apocalyptic thinking—it breeds it, stripping away academic accountability while preserving every signal that made the whiteboard trustworthy."
-section: made_you_look
+section: fabertising
 column: Scamtube
 tags: ["doomtubers", "media_criticism", "epistemology", "youtube", "cognitive_sovereignty"]
 created: 2025-03-12
