@@ -1,12 +1,31 @@
 ---
 import { get_section_properties } from '@scripts/banapana_config.js'
-import Layout from '../layouts/Layout.astro'
-import ArticleCover from '../components/ArticleCover.astro'
-import ArticleStats from '../components/ArticleStats.astro'
-import Tags from '../components/Tags.astro'
+import Layout from '@layouts/Layout.astro'
+import ArticleCover from '@components/ArticleCover.astro'
+import ArticleStats from '@components/ArticleStats.astro'
+import Tags from '@components/Tags.astro'
+import genericCoverImage from '/src/assets/images/cover-generic-preview.jpg'
+import genericPreviewImage from '/src/assets/images/cover-generic-preview.jpg'
+
+let socialImageURL;
+
+try {
+  // 2. Dynamically import the specific preview image based on the slug
+  const imageModule = await import(`../content/articles/${article.slug}/media/cover-1preview.jpg`);
+
+  // Vite handles imported images by returning an object with a default property.
+  // We pass this absolute build path straight to the URL constructor.
+  socialImageURL = new URL(imageModule.default.src, Astro.site);
+} catch (e) {
+  // 3. Fallback path if the article doesn't have a custom preview image
+  socialImageURL = new URL('/src/assets/images/cover-generic-preview.jpg', Astro.site);
+}
 
 const { article } = Astro.props
 const { section_label, section_color } = get_section_properties(article.section)
+// const socialImageURL = new URL(image || defaultSocialImage, Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
 
 // 1. Map out all potential cover images in your articles directory
 const coverImages = import.meta.glob<{ default: any }>('/src/content/articles/**/media/cover.jpg');
@@ -26,7 +45,13 @@ const article_cover_css_url = resolvedCoverImage
   : 'none';
 ---
 <Layout>
-    <!-- Full screen width (100%) -->
+    <Fragment slot="head">
+        <meta property="og:title" content={article.title} />
+        <meta property="og:image" content={socialImageURL} />
+        <meta property="twitter:image" content={socialImageURL} />
+        <link rel="canonical" href={canonicalURL} />
+      </Fragment>
+    <!-- Full screen width (100%) for feature Hero -->
     <ArticleCover
         title={article.title}
         subtitle={article.subtitle}
@@ -35,7 +60,7 @@ const article_cover_css_url = resolvedCoverImage
         section={section_label}
         sectionColor={section_color}
     />
-    <!-- Content width (960px max) -->
+    <!-- Content width (960px max)—should it be 1040? -->
     <article>
         <ArticleStats
             author={article.author}

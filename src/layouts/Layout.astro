@@ -10,9 +10,12 @@ import { SITE_INFO } from "@scripts/banapana_config.js";
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		<link rel="stylesheet" href="/styles/global.css" />
+		<link rel="stylesheet" href="/styles/house.css" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{SITE_INFO.title}</title>
+		<meta name="description" content={SITE_INFO.description} />
+        <!-- The hook for articles to generate Open Graph previews -->
+        <slot name="head" />
 	</head>
 	<body>
 	<Menu />

@@ -10,7 +10,7 @@ const sortedArticles = articles.sort((a, b) => {
 });
 ---
 
-<div class="archive-container">
+<div class="gallery">
   {sortedArticles.map((article) => (
     <ArticlePreview
       title={article.data.title}
@@ -22,13 +22,3 @@ const sortedArticles = articles.sort((a, b) => {
     />
   ))}
 </div>
-
-<style>
-.archive-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  margin-inline: auto;
-}
-</style>
