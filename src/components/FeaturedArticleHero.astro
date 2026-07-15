@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import { SITE_INFO, get_section_properties } from '@scripts/banapana_config.js';
+import BanapanaLogo from '@components/BanapanaLogo.astro'
 
 const featured_slug = SITE_INFO.featured_article;
 const article = await getEntry('articles', featured_slug);
@@ -15,6 +16,7 @@ if (!article) {
 
 const { title, published, summary, section } = article.data;
 const section_props = get_section_properties(section);
+const section_gradient = section_props.section_gradient;
 
 let cover_image_path = '';
 try {
@@ -42,15 +44,7 @@ const formatted_date = is_valid_date
 const machine_date = is_valid_date ? parsed_date.toISOString() : '';
 ---
 
-<div id="logo">
-<!-- This needs to eventually be the SVG adjustable version -->
-    <a href="https://banapana.com">
-        <img src="/images/banapana-logo.png" width="450" alt="Banapana Homepage Link" />
-    </a>
-    <h3>Our Minds on Media</h3>
-</div>
-
-<section class="hero-layout" style={`--section-rgb: ${section_props.section_color};`}>
+<section class="hero-layout" style={`--section-rgb: ${section_props.section_color};--section-gradient: ${section_props.section_gradient}`}>
     <div class="hero-container">
 
         <div class="hero-image-pane">
@@ -58,6 +52,7 @@ const machine_date = is_valid_date ? parsed_date.toISOString() : '';
         </div>
 
         <div class="hero-content-pane">
+            <BanapanaLogo section_hexColor={section_props.section_hexColor} width={'250px'} height={'auto'} />
             <span class="section-label">Dept. of {section_props.section_label}</span>
             <h1>
                 <a href={`/articles/${featured_slug}`}>{title}</a>
@@ -76,30 +71,20 @@ const machine_date = is_valid_date ? parsed_date.toISOString() : '';
 
 </section>
 
-<style>
-#logo {
-    width: 100vw;
-    text-align: center;
-    margin: 1.5rem auto;
-}
-
-#logo h3 {
-    margin-top: 0;
-}
-
+<style define:vars={{ section_gradient }}>
 .hero-layout {
     width: 100%;
-    background-color: rgb(var(--section-rgb));
+    background: var(--section_gradient);
     color: #ffffff; /* High contrast text on top of section backgrounds */
     box-sizing: border-box;
     margin-bottom: 1rem;
 }
 
 .hero-container {
-    max-width: 960px;
+    max-width: 1040px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 3fr 2fr; /* Strict 2/5 and 3/5 structural split */
+    grid-template-columns: 2fr 3fr; /* Strict 2/5 and 3/5 structural split */
     gap: 16px;
 }
 
@@ -110,6 +95,7 @@ const machine_date = is_valid_date ? parsed_date.toISOString() : '';
 }
 
 .hero-image-pane img {
+    width: 100%;
     max-height: 450px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
@@ -158,7 +144,7 @@ time {
     color: #ffffff;
     font-size: 0.95rem;
     line-height: 1.5;
-    margin: 0 0 1.5rem 0;
+    margin: 0 0 20px 0;
     opacity: 0.95;
     max-width: 42ch;
 }
