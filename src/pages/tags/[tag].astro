@@ -37,12 +37,9 @@ const sortedArticles = articles.sort((a, b) =>
 ---
 <Layout pageTitle={tag}>
     <BasicHeader tag={tag} />
-    <div class="archive-container">
+    <div class="gallery">
         {sortedArticles.map((article) => {
-            // 1. Variable declarations require explicit curly brace function bodies
             const safeId = article.id || article.slug || article.url?.split('/').pop() || '';
-
-            // 2. You must explicitly state "return" when using code blocks in loops
             return (
                 <ArticlePreview
                 title={article.data?.title || article.frontmatter?.title}
@@ -56,15 +53,3 @@ const sortedArticles = articles.sort((a, b) =>
         })}
     </div>
 </Layout>
-
-<style>
-/* Reusing your scannable grid styling from the archive page */
-.archive-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: 16px;
-  max-width: calc((200px * 4) + (16px * 3));
-  margin-inline: auto;
-  margin-top: 24px;
-}
-</style>

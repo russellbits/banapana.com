@@ -52,7 +52,7 @@ const articles = defineCollection({
     base: './src/content/articles',
     generateId: ({ entry }) => entry // Keep extension initially so loader can filter
   }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     subtitle: z.string().optional(),
     created: z.coerce.date().optional(),
@@ -63,7 +63,7 @@ const articles = defineCollection({
     section: z.enum(['fabertising','its_thinking','design_science', 'made_you_look', 'mind_control','social_butterfly','banapana']).default('banapana'),
     tags: z.array(z.string()).optional(),
     status: z.string().optional(),
-    cover: image().optional(),
+    cover: image().optional(), // Now this will work flawlessly!
   })
 });
 

@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro'
+import Layout from '../../layouts/PageLayout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
 import { getCollection } from 'astro:content';
@@ -44,9 +45,9 @@ const sortedArticles = articles.sort((a, b) =>
   new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
 );
 ---
-<PageLayout pageTitle={displayTitle}>
+<Layout pageTitle={displayTitle}>
     <BasicHeader section={section} />
-    <div class="archive-container">
+    <div class="gallery">
         {sortedArticles.length === 0 ? (
         <p class="no-posts">No articles published under this department yet.</p>
         ) : (
@@ -66,30 +67,4 @@ const sortedArticles = articles.sort((a, b) =>
         })
         )}
     </div>
-</PageLayout>
-
-<style>
-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-}
-/* Keeping your layout structure perfectly unified across pages */
-.archive-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: 16px;
-  max-width: calc((200px * 4) + (16px * 3));
-  margin-inline: auto;
-  margin-top: 24px;
-}
-
-.no-posts {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: #666;
-  font-style: italic;
-  margin-top: 2rem;
-}
-</style>
+</Layout>
