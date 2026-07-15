@@ -26,11 +26,7 @@ const hasAnyText = hasCaption || hasAlt;
 ---
 
 <figure class={isPortrait ? 'is-portrait' : ''}>
-  {/* By assigning finalAlt directly, Astro always sees a defined string asset,
-    even if it's an empty one (""), which satisfies the accessibility compiler.
-  */}
   <Image src={src} alt={finalAlt} />
-
   <figcaption class={!hasAnyText ? 'hide-caption' : ''}>
     {finalCaption}
   </figcaption>
@@ -38,7 +34,8 @@ const hasAnyText = hasCaption || hasAlt;
 
 <style>
   figure {
-    width: 100%;
+      width: auto !important;
+    max-width: 100%;
     margin: 2rem 0;
     text-align: center;
     box-sizing: border-box;
@@ -51,12 +48,11 @@ const hasAnyText = hasCaption || hasAlt;
     margin-right: 1rem;
   }
 
-  figure :global(img) {
-    width: 100% !important;
-    max-width: 100%;
+  figure img {
+      /*max-width: 100%;
     height: auto;
-    display: block;
-    object-fit: cover;
+    display: block;*/
+
   }
 
   figcaption {
