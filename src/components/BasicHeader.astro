@@ -19,34 +19,37 @@ let isHome = current_path === '/' || current_path === ''
 let isTag = typeof tag === 'string';
 let isSection = typeof section === 'string'
 ---
-<header>
-    <div id="logo">
-        <BanapanaLogo section_hexColor={section_hexColor} width={'450px'} />
-    </div>
-    <div>
-      {isTag && (
-        <h1>Articles tagged with <span style="color: rgb(var(--color-banapana_green))">{tag_label}</span></h1>
-      )}
+<div class="header-layout">
+    <header>
+        <a href="/"><BanapanaLogo section_hexColor={section_hexColor} width={'450px'} height={'128px'} /></a>
+        {isTag && (
+            <h1>Articles tagged with <span style="color: rgb(var(--color-banapana_green))">{tag_label}</span></h1>
+        )}
 
-      {isSection && (
-        <h3>Dept of</h3>
-        <h1><span style={`color: ${section_color_css}`}>{section_label}</span></h1>
-      )}
-    </div>
-</header>
+        {isSection && (
+            <h3>Dept of</h3>
+            <h1><span style={`color: ${section_color_css}`}>{section_label}</span></h1>
+        )}
+    </header>
+</div>
+
 
 <style>
+.header-layout {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
 header {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    padding: 2rem;
+    align-items: left;
+    text-align: left;
+    margin: 3rem 0;
 }
-header #logo {
-    width: 450px;
-    margin: 1.8rem;
-}
+
 header h1 {
     margin: 0;
 }
