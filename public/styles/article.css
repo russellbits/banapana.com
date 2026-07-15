@@ -224,16 +224,6 @@ code {
 	border-radius: 3px;
 	color: var(--color-text);
 }
-a {
-	color: var(--color-accent);
-	text-decoration: underline;
-	text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-	text-underline-offset: 2px;
-}
-a:hover {
-	color: var(--color-accent-hover);
-	text-decoration-color: var(--color-accent-hover);
-}
 del {
 	text-decoration: line-through;
 }

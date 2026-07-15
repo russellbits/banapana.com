@@ -22,12 +22,15 @@ a {
   color: var(--link-color);
   cursor: pointer;
   text-decoration: dotted;
-
+  /* Reset inherited paragraph indents */
+  text-indent: 0;
+  text-align: center;
+  letter-spacing: normal;
   /* Using inline-flex keeps the layout flow standard,
      while allowing us to perfectly isolate the pseudo-elements */
-  display: inline-flex;
+  /*display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 6px;*/
 }
 
 a:hover {
@@ -37,66 +40,95 @@ a:hover {
     transition: filter 0.2s ease; /* Animation */
 }
 
-/* ── Pill-style Destination Badges (Always Visible) ─────────────── */
-a[data-destination]::after {
-  content: attr(data-destination);
+/* ── 1. The Anchor Link & Domain Pill ───────────────────────────── */
+a[data-domain] {
+  position: relative;
+  text-decoration: underline dashed;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The Domain Pill (Uses ::after) */
+a[data-domain]::after {
+  content: attr(data-domain);
   font-size: 0.7rem;
   font-weight: normal;
   font-family: monospace;
-  color: var(--link-pill-text-color);
-  background-color: var(--link-pill-background);
+  color: var(--link-pill-text-color, #fff);
+  background-color: var(--link-pill-background, #007bff);
   padding: 2px 8px;
   border-radius: 20px;
   line-height: 1;
   white-space: nowrap;
+  display: inline-block;
 
-  /* CRITICAL FOR PILL VISIBILITY: Force layout allocation */
-  display: inline-block !important;
-  visibility: visible !important;
+  /* Reset transitions so the pill doesn't try to fade like the tooltip */
   opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
 }
 
-/* ── Attribute-based Linktips ───────────────────────────────────── */
-a[data-linktip] {
-  position: relative; /* Anchors the tooltip bubble to the link */
-}
-
-/* The linktip bubble */
+/* ── 2. The Tooltip (Uses ONLY ::before) ────────────────────────── */
 a[data-linktip]::before {
   content: attr(data-linktip);
   position: absolute;
-  bottom: 130%;
+  bottom: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(0);
+
+  /*
+    Adjusted translate to account for the 6px invisible top/bottom borders,
+    keeping the physical hover gap exactly the same.
+  */
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
   z-index: 100;
 
-  /* Typography */
-  color: var(--linktip-color);
-  font-size: var(--linktip-font-size);
-  font-family: sans-serif;
+  /* Tooltip Base & Text Styling */
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 14px;
   white-space: nowrap;
 
-  /* ── THE 9-SLICE BORDER IMAGE TRICK ── */
-  /* 1. Point to your new file */
-  border-image-source: url('linktip-bubble.svg');
+  /* Use filter drop-shadow to ignore the transparent borders */
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
 
-  /* 2. Slice the SVG 8px from the top/sides, and 14px from the bottom to catch the arrow */
-  border-image-slice: 8 8 14 8 fill;
+  /* Reset inherited paragraph indents */
+  text-indent: 0;
+  text-align: center;
+  letter-spacing: normal;
 
-  /* 3. Tell the browser how thick the border frame should render on screen */
-  border-image-width: 8px 8px 14px 8px;
+  /*
+    THE CORNER FIX:
+    1. Apply a uniform 6px transparent border all the way around.
+    2. Set a 12px border-radius. Since the border is 6px, the inner
+       slate bubble (the padding-box) gets a mathematically perfect 6px radius!
+  */
+  border: 6px solid transparent;
+  border-radius: 12px;
 
-  /* Padding inside the bubble so the text doesn't touch the edges */
-  padding: 4px 8px;
+  /* Double-image clipping strategy */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0,0 L12,0 L6,6 Z' fill='%231e293b'/%3E%3C/svg%3E"), /* SVG Arrow */
+    linear-gradient(#1e293b, #1e293b); /* Bubble Solid Color */
 
-  /* Hidden State & Smooth Transition */
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+  /* Map the clipping boundaries to each layer */
+  background-clip: border-box, padding-box;
+  background-origin: border-box, padding-box;
+
+  /* Position and size each layer */
+  background-size: 12px 6px, 100% 100%;
+  background-position: bottom center, center;
+  background-repeat: no-repeat, no-repeat;
 }
 
-/* Hover States (Trigger Visibility & Lift Animation) */
-a[data-linktip]:hover::before {
+/* ── 3. Hover Trigger ───────────────────────────────────────────── */
+a[data-linktip]:hover::before,
+a[data-linktip]:focus::before {
   opacity: 1;
-  transform: translateX(-50%) translateY(-4px);
+  visibility: visible;
+  transform: translate(-50%, -6px); /* Lifts up cleanly */
 }
