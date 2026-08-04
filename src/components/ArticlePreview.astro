@@ -1,15 +1,12 @@
 ---
 import { get_section_properties } from '@scripts/banapana_config.js'
-import { Image } from 'astro:assets';
-import genericCover from '../assets/images/cover-generic-preview.jpg';
+import { Image } from 'astro:assets'
+import genericCover from '../assets/images/cover-generic-preview.jpg'
 
-const { title, link, subtitle, section, author, published } = Astro.props;
-
-const sectionProps = get_section_properties(section);
-const section_name = sectionProps.section_label;
-const section_color = sectionProps.section_color;
-const cleanLink = link.startsWith('/') ? link : `/articles/${link}`;
-const date = new Date(published);
+const { title, link, subtitle, section, author, published } = Astro.props
+const { section_label, section_color } = get_section_properties(section)
+const cleanLink = link.startsWith('/') ? link : `/articles/${link}`
+const date = new Date(published)
 const formattedDate = date.toLocaleDateString('en-US', {
   month: 'short',
   day: 'numeric',
@@ -32,7 +29,7 @@ const coverImageAsset = coverImages[targetImagePath]?.default || genericCover;
 <div class="articlePreview">
     {coverImageAsset && <a href={cleanLink}><Image src={coverImageAsset} alt={`Cover for ${title}`} width={600} height={400} /></a>}
     <h1><a href={cleanLink}>{title}</a></h1>
-    {section_name && <h3><a href={`/section/${section}`}>Dept. of {section_name}</a></h3>}
+    {section_label && <h3><a href={`/section/${section}`}>Dept. of {section_label}</a></h3>}
     {subtitle && <h2>{subtitle}</h2>}
 
     <p>{formattedDate} ☕️ {author}</p>

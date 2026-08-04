@@ -1,13 +1,18 @@
 ---
-// src/pages/archive.astro (or your listing page)
-import ArticlePreview from '../components/ArticlePreview.astro';
-import { getCollection } from 'astro:content';
+import { SITE_INFO } from '@scripts/banapana_config.js'
+import ArticlePreview from '../components/ArticlePreview.astro'
+import { getCollection } from 'astro:content'
 
-const articles = await getCollection('articles');
+const articles = await getCollection('articles')
 
-const sortedArticles = articles.sort((a, b) => {
-  return new Date(b.data.published).getTime() - new Date(a.data.published).getTime();
-});
+const filteredArticles = articles.filter(
+  (article) => article.id !== SITE_INFO.featured_article
+)
+
+const sortedArticles = filteredArticles.sort((a, b) => {
+  return new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
+})
+
 ---
 
 <div class="gallery">

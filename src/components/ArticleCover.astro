@@ -1,18 +1,20 @@
 ---
 import { Image } from 'astro:assets'
+import { get_section_properties } from '@scripts/banapana_config.js'
+import BanapanaLogo from '@components/BanapanaLogo.astro'
 import DateBug from 'src/components/DateBug.astro'
 import SectionTab from 'src/components/SectionTab.astro'
 import genericCover from 'src/assets/images/cover-generic.jpg'
 
-const { title, subtitle, published, coverImage, section = 'banapana', sectionColor = '94, 192, 53' } = Astro.props
-
+const { title, subtitle, published, coverImage, section_slug = 'banapana' } = Astro.props
+const { section_color, section_hexColor } = get_section_properties(section_slug)
 const cleanCoverUrl = coverImage || genericCover.src;
 ---
 
 <div id="hero">
-    <SectionTab section={section} rotation={Math.floor(Math.random() * 9) - 4} />
-    <div class="layout datebug"><DateBug timestamp={published} sectionColor={sectionColor} /></div>
-	<a class="logo" href="/"><img src="/images/banapana-logo.png" width="320" alt="Banapana" /></a>
+    <SectionTab section_slug={section_slug} rotation={Math.floor(Math.random() * 9) - 4} />
+    <div class="layout datebug"><DateBug timestamp={published} section_color={section_color} /></div>
+    <div class="layout logo"><a href="/"><BanapanaLogo section_hexColor={section_hexColor} width={'250px'} height={'auto'} /></a></div>
 	<h1>{title}</h1>
 	<h2>{subtitle}</h2>
 	<!-- <div class="gradient-overlay"></div> -->
@@ -59,7 +61,7 @@ const cleanCoverUrl = coverImage || genericCover.src;
 }
 
 #hero .logo {
-	z-index: 900;
+	z-index: 1500;
 }
 
 #hero h1, #hero h2 {

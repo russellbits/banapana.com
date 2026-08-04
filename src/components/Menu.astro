@@ -1,63 +1,64 @@
 ---
 import DateBug from './DateBug.astro';
 ---
-<!-- <div class="nav-layout"> <!-- 100% Full-width visual bar -->
-    <nav aria-label="Site links">
 
-    <div>
-      <a href="/"><img src="/images/banapana-avatar-circle.png" alt="Banapana" width="40" height="40" /></a>
-    </div>
+<nav aria-label="Site links">
+  <div>
+    <a href="/"><img src="/images/banapana-avatar-circle.png" alt="Banapana" width="40" height="40" /></a>
+  </div>
 
-    <div class="social-icons">
-		<a
-			href="https://banapana.substack.com"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="Substack"
-		>
-			<img src="/images/social-icons/substack-logo.png" alt="" width="40" height="40" />
-		</a>
-		<a
-			href="https://medium.com/minds-on-media"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="Medium"
-		>
-			<img src="/images/social-icons/medium-logo.png" alt="" width="40" height="40" />
-		</a>
-		<a
-			href="https://linkedin.com/in/russellbits"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="LinkedIn"
-		>
-			<img src="/images/social-icons/linkedin-logo.png" alt="" width="40" height="40" />
-		</a>
-		<a
-			href="https://www.quora.com/profile/Russell-Warner"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="Quora"
-		>
-			<img src="/images/social-icons/quora-logo.png" alt="" width="40" height="40" />
-		</a>
-		<a
-			href="https://www.reddit.com/user/ruzelmania/"
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label="Reddit"
-		>
-			<img src="/images/social-icons/reddit-logo.png" alt="" width="40" height="40" />
-		</a>
-	</div>
-
-  </nav>
-<!-- </div> -->
+  <div class="social-icons">
+    <a
+      href="https://banapana.substack.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Substack"
+      data-tooltip="Substack"
+    >
+      <img src="/images/social-icons/substack-logo.png" alt="" width="40" height="40" />
+    </a>
+    <a
+      href="https://medium.com/minds-on-media"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Medium"
+      data-tooltip="Medium"
+    >
+      <img src="/images/social-icons/medium-logo.png" alt="" width="40" height="40" />
+    </a>
+    <a
+      href="https://linkedin.com/in/russellbits"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="LinkedIn"
+      data-tooltip="LinkedIn"
+    >
+      <img src="/images/social-icons/linkedin-logo.png" alt="" width="40" height="40" />
+    </a>
+    <a
+      href="https://www.quora.com/profile/Russell-Warner"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Quora"
+      data-tooltip="Quora Posts"
+    >
+      <img src="/images/social-icons/quora-logo.png" alt="" width="40" height="40" />
+    </a>
+    <a
+      href="https://www.reddit.com/user/ruzelmania/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Reddit"
+      data-tooltip="Reddit Posts"
+    >
+      <img src="/images/social-icons/reddit-logo.png" alt="" width="40" height="40" />
+    </a>
+  </div>
+</nav>
 
 <style>
 .nav-layout {
     background: #000;
-    /*height: var(--menuHeight);*/
     height: 65px;
     width: 100vw;
     position: sticky;
@@ -69,12 +70,9 @@ import DateBug from './DateBug.astro';
 nav {
     display: flex;
     align-items: center;
-    /*max-width: 800px;*/
-    /*height: 100%;*/
     margin: 0 auto;
     padding: 20px;
     box-sizing: border-box;
-    /* These features can go back uot o the last selector for a limited size centered menu layout */
     background: #000;
     height: 50px;
     width: 100vw;
@@ -98,22 +96,71 @@ nav > div:nth-of-type(2) {
     justify-content: flex-end;
 }
 
-nav > div:nth-of-type(3) {
-    justify-content: flex-end;
+/*
+  1. Add position relative so the absolute tooltip knows
+     exactly where the icon is.
+*/
+a[data-tooltip] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+  2. Show the tooltip on hover
+*/
+a[data-tooltip]:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-8px, -50%); /* Subtle slide-in effect from the right */
+}
+
+a[data-tooltip]::before {
+  /* FIX: Changed from data-linktip to match your HTML attribute */
+  content: attr(data-tooltip);
+  position: absolute;
+
+  /* POSITION LEFT FIXES: */
+  right: 100%; /* Flushes the right edge of the tooltip against the left edge of the icon */
+  top: 50%;
+  transform: translate(0px, -50%); /* Centers vertically */
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  z-index: 999;
+
+  /* Tooltip Base & Text Styling */
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  background-color: #333333; /* Clean slate fallback background color */
+  border-radius: 6px;
+
+  /* Use filter drop-shadow to ignore the transparent borders */
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+
+  /* Reset inherited paragraph indents */
+  text-indent: 0;
+  text-align: center;
+  letter-spacing: normal;
 }
 
 .social-icons {
 	display: flex;
 	height: 100%;
 	gap: 24px;
-	padding:0;
+	padding: 0;
 }
 
 .social-icons img {
 	width: 24px;
 	height: 24px;
 	display: block;
-	border-radius: 0; /* override app.css global img border-radius: 4px */
+	border-radius: 0;
 }
 
 @media (max-width: 480px) {

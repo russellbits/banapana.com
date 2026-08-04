@@ -1,6 +1,8 @@
 ---
 import { slugify } from '../scripts/utils.js';
-const { author = 'R.E. Warner', word_count = 0, published = '', section_label = 'Banapana', section_color = '#5EC035' } = Astro.props
+import { get_section_properties } from '@scripts/banapana_config.js';
+const { author = 'R.E. Warner', word_count = 0, published = '', section_slug = 'banapana' } = Astro.props
+const section_props = get_section_properties(section_slug)
 const avatarSrc = `/images/authors/${slugify(author)}.png`
 const readTime = Math.ceil(word_count / 240)
 const formatted_date = published ? new Date(published).toLocaleDateString('en-US', {
@@ -9,12 +11,8 @@ const formatted_date = published ? new Date(published).toLocaleDateString('en-US
 	year: 'numeric',
 	timeZone: 'UTC'
 }) : '';
-
-function handleAvatarError(e) {
-	e.target.style.display = 'none';
-}
+const section_color_css = `rgb(${section_props.section_color})`;
 ---
-
 <div class="article-header">
 	<div class="byline">
 		<span class="author-group">
@@ -24,30 +22,43 @@ function handleAvatarError(e) {
 				alt={author}
 				width="36"
 				height="36"
-				onerror={handleAvatarError}
 			/>
 			<b class="author-name">{author}</b>
 		</span>
 	</div>
 	<div class="read-time">⏱ {readTime} min read</div>
 	<div class="pub-date">{formatted_date}</div>
-	<div class="section"><div class="dept-of">Dept of</div><div class="section-name">{section_label}</div></div>
+	<div class="section"><div class="dept-of">Dept of</div><div class="section-name"><a href={`/section/${section_slug}`}>{section_props.section_label}</a></div></div>
 </div>
 
 <!-- <div class="actions">
-		<span>👏</span>
-		<span>🔖</span>
-		<span>🔗</span>
-	</div> -->
+	<span>👏</span>
+	<span>🔖</span>
+	<span>🔗</span>
+</div> -->
 
-<style define:vars={{section_color}} >
+<style define:vars={{section_color_css}} >
     .dept-of {
-        font-size:0.5rem;
+        font-family: sans-serif;
+        font-size:0.7rem;
+        line-height: 0.5rem;
         text-transform: uppercase;
+        padding: 0;
+        margin: 0;
+    }
+
+    .section {
+        color: #000;
     }
 
     .section-name {
-        color: var(--sectionColor);
+        font-family: 'Roboto Slab', sans-serif;
+        font-weight: 900;
+        color: var(--section_color_css);
+    }
+
+    .section-name a {
+        color: var(--section_color_css);
     }
 
 	.article-header {

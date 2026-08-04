@@ -1,10 +1,10 @@
 ---
-const { timestamp, sectionColor } = Astro.props;
+const { timestamp, section_color } = Astro.props;
 const months = [
 	'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
 	'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
 ];
-const bugBGColor = sectionColor || `94, 192, 53`;
+const bugBGColor = section_color || `94, 192, 53`;
 const isValidDate = timestamp && !isNaN(Date.parse(timestamp));
 const targetDate = isValidDate ? new Date(timestamp) : new Date();
 const day = targetDate.getDate();
@@ -29,9 +29,11 @@ const month = months[targetDate.getMonth()];
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
+		border: 2px solid white;
 		border-radius: 50%;
 		background-color: rgba(var(--bugBGColor), 1);
 		transform: rotate(-4deg) scale(1.6);
+		box-shadow: 0px 3px 4px 0px rgba(0, 0, 0, 0.2);
 	}
 	.day {
 		font: 24px 'Trebuchet MS';

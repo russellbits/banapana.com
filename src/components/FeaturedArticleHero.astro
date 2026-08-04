@@ -15,8 +15,7 @@ if (!article) {
 }
 
 const { title, published, summary, section } = article.data;
-const section_props = get_section_properties(section);
-const section_gradient = section_props.section_gradient;
+const { section_label, section_color, section_hexColor, section_gradient   } = get_section_properties(section);
 
 let cover_image_path = '';
 try {
@@ -44,7 +43,7 @@ const formatted_date = is_valid_date
 const machine_date = is_valid_date ? parsed_date.toISOString() : '';
 ---
 
-<section class="hero-layout" style={`--section-rgb: ${section_props.section_color};--section-gradient: ${section_props.section_gradient}`}>
+<section class="hero-layout" style={`--section-rgb: ${section_color};--section-gradient: ${section_gradient}`}>
     <div class="hero-container">
 
         <div class="hero-image-pane">
@@ -52,13 +51,15 @@ const machine_date = is_valid_date ? parsed_date.toISOString() : '';
         </div>
 
         <div class="hero-content-pane">
-            <BanapanaLogo section_hexColor={section_props.section_hexColor} width={'250px'} height={'auto'} />
-            <span class="section-label">Dept. of {section_props.section_label}</span>
+            <BanapanaLogo section_hexColor={section_hexColor} width={'250px'} height={'auto'} />
+
+            <time datetime={formatted_date}>{formatted_date}</time>
+
+            <span class="section-label">Dept. of {section_label}</span>
+
             <h1>
                 <a href={`/articles/${featured_slug}`}>{title}</a>
             </h1>
-
-            <time datetime={formatted_date}>{formatted_date}</time>
 
             <p class="summary">{summary}</p>
 
@@ -97,31 +98,34 @@ const machine_date = is_valid_date ? parsed_date.toISOString() : '';
 .hero-image-pane img {
     width: 100%;
     max-height: 450px;
+    border: 10px solid white;
+    transform: rotate(-3deg);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .hero-content-pane {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: baseline;
+    padding: 1rem 0;
   }
 
 .hero-content-pane h1 {
     font-family: 'Roboto Slab', serif;
-    color: #fff;
     line-height: 1;
-    margin: 10px auto 0 auto;
+    justify-self: center;
     z-index: 800;
 }
 
 .hero-content-pane h1 a {
+    color: rgb(255, 255, 255);
     text-decoration: none;
     transition: filter 0.2s ease;
 }
 
 .hero-content-pane h1 a:hover {
-    filter: brightness(0.8); /* System hardware acceleration uses exactly 20% darkening */
+    text-decoration: underline;
 }
 
 .section-label {

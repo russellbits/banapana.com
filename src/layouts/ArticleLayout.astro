@@ -7,40 +7,26 @@ import Tags from '@components/Tags.astro'
 import genericCoverImage from '/src/assets/images/cover-generic-preview.jpg'
 import genericPreviewImage from '/src/assets/images/cover-generic-preview.jpg'
 
-let socialImageURL;
-
-try {
-  // 2. Dynamically import the specific preview image based on the slug
-  const imageModule = await import(`../content/articles/${article.slug}/media/cover-1preview.jpg`);
-
-  // Vite handles imported images by returning an object with a default property.
-  // We pass this absolute build path straight to the URL constructor.
-  socialImageURL = new URL(imageModule.default.src, Astro.site);
-} catch (e) {
-  // 3. Fallback path if the article doesn't have a custom preview image
-  socialImageURL = new URL('/src/assets/images/cover-generic-preview.jpg', Astro.site);
-}
-
 const { article } = Astro.props
-const { section_label, section_color } = get_section_properties(article.section)
-// const socialImageURL = new URL(image || defaultSocialImage, Astro.site);
+const section_slug = article.section
+const { section_label, section_color, section_hexColor } = get_section_properties(section_slug)
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
+let socialImageURL
 
-// 1. Map out all potential cover images in your articles directory
+try {
+  const imageModule = await import(`../content/articles/${article.slug}/media/cover-preview.jpg`)
+  socialImageURL = new URL(imageModule.default.src, Astro.site);
+} catch (e) {
+  socialImageURL = new URL(genericCoverImage.src, Astro.site);
+}
+
 const coverImages = import.meta.glob<{ default: any }>('/src/content/articles/**/media/cover.jpg');
-
-// 2. Build the string key to search the glob map (using article.slug)
 const article_cover_url = `/src/content/articles/${article.slug}/media/cover.jpg`;
-
-// 3. Resolve the actual Vite asset object (or default to null if missing)
 const resolvedCoverImage = coverImages[article_cover_url]
   ? (await coverImages[article_cover_url]()).default
   : null;
-
-// 4. Construct your CSS string safely. If resolvedCoverImage exists,
-// use its .src property, otherwise use a fallback or let it be empty.
-const article_cover_css_url = resolvedCoverImage
+const article_cover_css_url = resolvedCoverImage // To pass to <style> below
   ? `url("${resolvedCoverImage.src}")`
   : 'none';
 ---
@@ -57,8 +43,7 @@ const article_cover_css_url = resolvedCoverImage
         subtitle={article.subtitle}
         published={article.published}
         coverImage={article_cover_css_url}
-        section={section_label}
-        sectionColor={section_color}
+        section_slug={section_slug}
     />
     <!-- Content width (960px max)—should it be 1040? -->
     <article>
@@ -66,8 +51,7 @@ const article_cover_css_url = resolvedCoverImage
             author={article.author}
             word_count={article.word_count}
             published={article.published}
-            section_label={section_label}
-            section_color={section_color}
+            section_slug={section_slug}
         />
         <Tags tags={article.tags} sectionColor={section_color} />
         <slot />

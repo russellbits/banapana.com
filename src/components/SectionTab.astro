@@ -2,22 +2,22 @@
 import { get_section_properties } from '@scripts/banapana_config.js';
 
 interface Props {
-  section?: string
+  section_slug?: string
   rotation?: number
 }
 
-const { section = '', rotation = 0 } = Astro.props
-const section_props = get_section_properties(section)
+const { section_slug = '', rotation = 0 } = Astro.props
+const section_props = get_section_properties(section_slug)
 const section_icon_file_path = section_props?.section_svgFile ? `/symbols/${section_props.section_svgFile}.svg` : null
 ---
 {section_props?.section_svgFile && (
-  <a href={`/section/${section}`}>
+  <a href={`/section/${section_slug}`}>
     <div
       class="section-tab"
       style={`background-color: rgb(${section_props.section_color}); --rotation: ${rotation}deg;`}
     >
       <div class="section-tab-contents">
-        <img src={section_icon_file_path} alt={section} width="110" height="110" />
+        <img src={section_icon_file_path} alt={section_props.section_label} width="110" height="110" />
         <span class="dept-of">Dept. of</span>
         <span class="section-name">{section_props.section_label}</span>
       </div>
@@ -42,6 +42,10 @@ const section_icon_file_path = section_props?.section_svgFile ? `/symbols/${sect
     transform: rotate(var(--rotation, 0deg));
   }
 
+  a {
+      color: rgb(255, 255, 255) !important;
+  }
+
   .section-tab-contents {
     display: flex;
     flex-direction: column;
@@ -62,6 +66,7 @@ const section_icon_file_path = section_props?.section_svgFile ? `/symbols/${sect
     font-family: Inter, sans-serif;
     font-size: 0.6rem;
     font-weight: 600;
+    line-height: 0.7rem;
     letter-spacing: 0.08em;
     color: rgba(255, 255, 255, 1);
     text-transform: uppercase;

@@ -12,18 +12,35 @@ export default {
     author: { control: 'text' },
     wordCount: { control: 'number' },
     published: { control: 'text' },
-    section: { control: 'text' },
-    color: { control: 'color' },
+    section_slug: { control: 'text' },
   },
 };
 
-// 1. The Default/Standard Story
 export const Default = {
   args: {
     author: 'R.E. Warner',
     wordCount: 3240,
     published: `2026-03-12T00:00:00.000Z`,
-    section: 'Made You Look',
-    color: '#10b981', // Emerald green
+    section_slug: 'banapana',
+  },
+};
+
+// 1. The Default/Standard Story
+export const Made_You_Look = {
+  args: {
+    author: 'R.E. Warner',
+    wordCount: 3240,
+    published: `2026-03-12T00:00:00.000Z`,
+    section_slug: 'made-you-look',
+  },
+};
+
+// 2. The Mind COntrol section version
+export const Mind_Control = {
+  args: {
+    author: 'R.E. Warner',
+    wordCount: 1240,
+    published: `2026-06-12T00:00:00.000Z`,
+    section_slug: 'mind-control',
   },
 };
