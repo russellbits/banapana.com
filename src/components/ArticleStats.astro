@@ -1,5 +1,5 @@
 ---
-import { slugify } from '../scripts/utils.js';
+import { slugify } from '@scripts/utils.js';
 import { get_section_properties } from '@scripts/banapana_config.js';
 const { author = 'R.E. Warner', word_count = 0, published = '', section_slug = 'banapana' } = Astro.props
 const section_props = get_section_properties(section_slug)

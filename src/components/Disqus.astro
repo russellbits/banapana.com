@@ -1,0 +1,40 @@
+---
+export interface Props {
+  identifier: string;
+  title: string;
+  url?: URL;
+}
+
+const { identifier, title, url = Astro.url.href } = Astro.props;
+---
+
+<div id="disqus_thread"></div>
+
+<script is:inline define:vars={{ identifier, title, url }}>
+  var disqus_config = function () {
+    this.page.url = url;
+    this.page.identifier = identifier;
+    this.page.title = title;
+  };
+
+  (function () {
+    var d = document,
+      s = d.createElement('script');
+    s.src = 'https://banapana.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+  })();
+</script>
+
+<noscript>
+  Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a>
+</noscript>
+
+<style>
+    #disqus_thread {
+        margin-top: 2rem;
+    }
+    #reactions {
+        display: none;
+    }
+</style>

@@ -4,6 +4,7 @@ import Layout from '@layouts/Layout.astro'
 import ArticleCover from '@components/ArticleCover.astro'
 import ArticleStats from '@components/ArticleStats.astro'
 import Tags from '@components/Tags.astro'
+import Disqus from '@components/Disqus.astro'
 import genericCoverImage from '/src/assets/images/cover-generic-preview.jpg'
 import genericPreviewImage from '/src/assets/images/cover-generic-preview.jpg'
 
@@ -55,5 +56,10 @@ const article_cover_css_url = resolvedCoverImage // To pass to <style> below
         />
         <Tags tags={article.tags} sectionColor={section_color} />
         <slot />
+        <Disqus
+          identifier={article.slug}
+          title={article.title}
+          url={canonicalURL}
+        />
     </article>
 </Layout>
