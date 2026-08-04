@@ -8,7 +8,7 @@ import genericCover from 'src/assets/images/cover-generic.jpg'
 
 const { title, subtitle, published, coverImage, section_slug = 'banapana' } = Astro.props
 const { section_color, section_hexColor } = get_section_properties(section_slug)
-const cleanCoverUrl = coverImage || genericCover.src;
+const cleanCoverUrl = coverImage || genericCover?.src || genericCover
 ---
 
 <div id="hero">

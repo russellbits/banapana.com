@@ -4,49 +4,49 @@ export default {
   title: 'Components/SectionTab',
   component: SectionTab,
   argTypes: {
-    section: { control: 'text' },
+    section_slug: { control: 'text' },
     rotation: { control: 'number' },
   },
 };
 
 export const Default = {
   args: {
-    section: 'banapana',
+    section_slug: 'banapana',
     rotation: -3,
   },
 };
 
 export const Madeyoulook = {
   args: {
-    section: 'made_you_look',
+    section_slug: 'made_you_look',
     rotation: 3,
   },
 };
 
 export const Itsthinking = {
   args: {
-    section: 'its_thinking',
+    section_slug: 'its_thinking',
     rotation: 2,
   },
 };
 
 export const Mindcontrol = {
   args: {
-    section: 'mind_control',
+    section_slug: 'mind_control',
     rotation: 4,
   },
 };
 
 export const DesignScience = {
   args: {
-    section: 'design_science',
+    section_slug: 'design_science',
     rotation: -3,
   },
 };
 
 export const Fabertising = {
   args: {
-    section: 'fabertising',
+    section_slug: 'fabertising',
     rotation: -4,
   },
 };
