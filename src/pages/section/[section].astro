@@ -3,11 +3,11 @@ import PageLayout from '@layouts/PageLayout.astro'
 import Layout from '@layouts/PageLayout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
-import { getCollection } from 'astro:content';
+import { getPublishedCollection } from '@scripts/utils.ts';
 import { get_section_properties } from '@scripts/banapana_config.js'
 
 export async function getStaticPaths() {
-  const allArticles = await getCollection('articles');
+  const allArticles = await getPublishedCollection('articles');
 
   // Define your six official snake_case sections
   const officialSections = [

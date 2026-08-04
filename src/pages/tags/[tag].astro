@@ -2,10 +2,10 @@
 import Layout from '@layouts/Layout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
-import { getCollection } from 'astro:content';
+import { getPublishedCollection } from '@scripts/utils'
 
 export async function getStaticPaths() {
-  const allArticles = await getCollection('articles');
+  const allArticles = await getPublishedCollection('articles');
 
   // 1. Gather all tags from all articles, flattening array properties and skipping undefined values
   const allTags = allArticles.flatMap(article => article.data?.tags || []);
