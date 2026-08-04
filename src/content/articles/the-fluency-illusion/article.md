@@ -97,5 +97,5 @@ The fox knows many things. That is worth something. It is not worth a trillion d
 
 ---
 
-*← Back to The AI Diaspora hub: [The Map Is Not the Territory]*
-*→ Next: [Who Named These Animals?] — the taxonomy of AI, the survivor populations, and the species the industry pretends don't exist*
+*← Back to The AI Diaspora hub: [The Map Is Not the Territory](../the-map-is-not-the-territory)*
+*→ Next: [Who Named These Animals?](../who-named-these-animals) — the taxonomy of AI, the survivor populations, and the species the industry pretends don't exist*
