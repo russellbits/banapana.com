@@ -10,6 +10,7 @@ export default defineConfig({
   server: {
     port: 21141,
   },
+  outDir: './build',
   integrations: [mdx()],
   markdown: {
     processor: unified({
