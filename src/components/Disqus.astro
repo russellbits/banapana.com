@@ -2,7 +2,7 @@
 export interface Props {
   identifier: string;
   title: string;
-  url?: URL;
+  url?: string;
 }
 
 const { identifier, title, url = Astro.url.href } = Astro.props;
