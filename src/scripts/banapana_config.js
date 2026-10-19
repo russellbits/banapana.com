@@ -3,7 +3,7 @@ import { extractDescription } from "storybook/internal/csf-tools";
 export const SITE_INFO = {
   title: "Banapana!",
   slogan: "Our Minds on Media",
-  featured_article: "the-ghost-in-the-ledger",
+  featured_article: "whither-10",
   description: "If Marshall McLuhan was right... then media are the technologies that extend human senses and abilities. A problem with McLuhan's idea is that it was a common understanding that human beings have five senses. Most neurologists today will tell you that we have more on the order of thirty-five senses. We are extending those sense as well. Tune in here and I will tell you what I see in the intersection of cognitive science and technology."
 }
 
