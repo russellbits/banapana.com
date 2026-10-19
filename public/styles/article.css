@@ -151,15 +151,16 @@ h6 {
 /* ============================================================
    Pull Quotes (blockquote)
    ============================================================ */
-blockquote {
-	font-family: Inter, Arial, Helvetica, sans-serif, sans-serif;
+blockquote > p {
+	font-family: serif;
 	font-size: 1.953rem;
 	font-weight: 600;
+	font-style: italic;
 	line-height: 1.32;
 	margin: 2rem 0;
 	padding: 0 1.5rem;
 	border-left: 3px solid var(--color-accent);
-	color: var(--color-text);
+	color: var(--color-accent);
 }
 blockquote cite {
 	font-family:
