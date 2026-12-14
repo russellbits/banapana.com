@@ -1,19 +1,21 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { getPublishedFeed } from '@scripts/utils.ts';
+import { excerpt } from '@scripts/feed';
 
 export async function GET(context) {
-  const posts = await getCollection('articles');
+  const feed = await getPublishedFeed();
 
   return rss({
     title: 'Banapana',
     description: 'The Latest From Our Minds on Media',
     site: context.site,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      pubDate: post.data.pubDate,
-      description: post.data.description,
-      // Use post.id instead of post.slug
-      link: `/articles/${post.id}/`,
+    items: feed.map(({ entry, basePath }) => ({
+      title: entry.data.title,
+      // Two articles carry only `created`; without the fallback their items would
+      // have no date at all, and the sort already orders by `published ?? created`.
+      pubDate: entry.data.published ?? entry.data.created,
+      description: entry.data.summary || excerpt(entry.body || ''),
+      link: `${basePath}/${entry.id}/`,
     })),
     customData: `<language>en-us</language>`,
   });
