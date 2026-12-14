@@ -1,0 +1,31 @@
+---
+import { formatMixinDateTime } from '@scripts/feed';
+import { get_section_properties } from '@scripts/banapana_config.js';
+
+interface Props {
+  timestamp?: Date | string | number;
+  section_color?: string;
+  section_slug?: string;
+}
+
+const { timestamp, section_color, section_slug } = Astro.props;
+const text = formatMixinDateTime(timestamp);
+const resolved = section_slug
+  ? get_section_properties(section_slug).section_color
+  : (section_color || '94, 192, 53');
+---
+{text && <span class="datetime-bug" style={`background-color: rgb(${resolved});`}>{text}</span>}
+
+<style>
+  .datetime-bug {
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: bold;
+    font-family: 'Fira Sans', sans-serif;
+    color: white;
+    padding: 0 10px;
+    margin: 3px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+</style>
