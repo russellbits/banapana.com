@@ -25,6 +25,18 @@ export const Default = {
   },
 };
 
+// Mixins carry no byline, so the avatar + name group is suppressed. The
+// timezone is passed so this date cannot disagree with DateTimeBug.
+export const NoByline = {
+  args: {
+    word_count: 120,
+    published: `2026-03-05T14:30:00.000Z`,
+    section_slug: 'its_thinking',
+    showAuthor: false,
+    timeZone: 'America/New_York',
+  },
+};
+
 // 1. The Default/Standard Story
 export const Made_You_Look = {
   args: {

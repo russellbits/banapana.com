@@ -16,6 +16,15 @@ export const Default = {
   },
 };
 
+// The mixin mini-cover placement: fixed to the viewport edge, below the menu.
+export const Pinned = {
+  args: {
+    section_slug: 'its_thinking',
+    rotation: 0,
+    placement: 'pinned',
+  },
+};
+
 export const Madeyoulook = {
   args: {
     section_slug: 'made_you_look',

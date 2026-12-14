@@ -1,19 +1,23 @@
 ---
 import { slugify } from '@scripts/utils.js';
 import { get_section_properties } from '@scripts/banapana_config.js';
-const { author = 'R.E. Warner', word_count = 0, published = '', section_slug = 'banapana' } = Astro.props
+const { author = 'R.E. Warner', word_count = 0, published = '', section_slug = 'banapana', showAuthor = true, timeZone = 'UTC' } = Astro.props
 const section_props = get_section_properties(section_slug)
 const avatarSrc = `/images/authors/${slugify(author)}.png`
 const readTime = Math.ceil(word_count / 240)
+// `timeZone` keeps this in step with DateTimeBug on mixin pages: `published` is a
+// full timestamp, so a UTC date here and a New York date+time there would disagree
+// either side of midnight.
 const formatted_date = published ? new Date(published).toLocaleDateString('en-US', {
 	month: 'short',
 	day: '2-digit',
 	year: 'numeric',
-	timeZone: 'UTC'
+	timeZone
 }) : '';
 const section_color_css = `rgb(${section_props.section_color})`;
 ---
 <div class="article-header">
+	{showAuthor && (
 	<div class="byline">
 		<span class="author-group">
 			<img
@@ -26,6 +30,7 @@ const section_color_css = `rgb(${section_props.section_color})`;
 			<b class="author-name">{author}</b>
 		</span>
 	</div>
+	)}
 	<div class="read-time">⏱ {readTime} min read</div>
 	<div class="pub-date">{formatted_date}</div>
 	<div class="section"><div class="dept-of">Dept of</div><div class="section-name"><a href={`/section/${section_slug}`}>{section_props.section_label}</a></div></div>
