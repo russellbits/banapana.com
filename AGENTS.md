@@ -9,7 +9,7 @@
 - Integrations: `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/markdown-remark` (custom unified pipeline)
 - Markdown extras: KaTeX math (`remark-math` + `rehype-katex`), `remark-attributes`, Shiki theme `github-light`
 - Components/stories: Storybook 10 + `@storybook-astro/framework`
-- Tests: Vitest with Storybook browser tests (Playwright/Chromium)
+- Tests: Vitest with Storybook browser tests (Playwright/Chromium) plus a Node `unit` project (`npm run test:unit`) for pure logic
 
 ## Astro docs MCP server
 
@@ -31,6 +31,7 @@ Run from the project root.
 | `npm run build` | Production build to **`./build`** (`outDir` is overridden; **not** `dist/`). |
 | `npm run preview` | Preview the build locally. |
 | `npm run astro ...` | Astro CLI (`astro add`, `astro check`, etc.). |
+| `npm run test:unit` | Node `unit` project — fast tests for pure logic in `src/scripts/*.test.ts`. |
 | `npm run storybook` | Storybook dev server on port 6006. |
 | `npm run storybook:build` | Static Storybook build (`storybook-static/`, gitignored). |
 | `npm run deploy` | `npm run build` then `node scripts/deploy.js` — FTP upload. |
@@ -42,11 +43,13 @@ astro.config.mjs        site config (site URL, port 21141, outDir ./build, integ
 src/
   content.config.ts     content collection definitions (schema + custom glob loader)
   content/articles/     article entries: <slug>/article.md|article.mdx + media/
-  layouts/              Layout.astro, PageLayout.astro, ArticleLayout.astro
+  content/mixins/       mixin entries: flat <slug>.mdx, no media/ directory
+  layouts/              Layout.astro, PageLayout.astro, ArticleLayout.astro, MixinLayout.astro
   pages/                file-based routes: index, colophon, rss.xml.js,
-                        articles/[...slug].astro, section/[section].astro, tags/[tag].astro
+                        articles/[...slug].astro, mixins/, section/[section].astro, tags/[tag].astro
   components/           .astro components (+ colocated .stories.js)
-  scripts/              banapana_config.js (site info + section theme map), menu.js, utils.ts
+  scripts/              banapana_config.js (site info + section theme map), menu.js, utils.ts,
+                        tags.ts (normalizeTag), feed.ts (sort/paginate/format/excerpt helpers)
   stories/              generic Storybook examples
 public/                 static assets
 scripts/deploy.js       FTP deploy (ftp-deploy, reads .env)
@@ -62,6 +65,17 @@ Path aliases (from `tsconfig.json`, extends `astro/tsconfigs/strict`): `@compone
 - `section` is one of `fabertising`, `its_thinking`, `design_science`, `made_you_look`, `mind_control`, `social_butterfly`, `banapana` (default `banapana`). Section labels, colors, gradients, and SVG assets live in `src/scripts/banapana_config.js` (`SECTIONS` / `get_section_properties`). Extra frontmatter keys (e.g. `column`) are currently tolerated by Zod but are not part of the schema.
 - Drafts: `status: draft` entries are filtered out by `getPublishedCollection()` in `src/scripts/utils.ts`. In dev, drafts show unless `SHOW_DRAFTS=false`; in production only `status !== 'draft'` is published.
 - Word count is computed in `src/pages/articles/[...slug].astro` from `entry.body`, so the article body must be retained by the loader.
+
+### Mixins
+
+Short, social-first pieces that live on the site as first-class content. They follow the article conventions above (lowercase frontmatter keys, snake_case `section`, array `tags`, the same `getPublishedCollection()` draft filtering) with these differences:
+
+- **Flat files**, not folders: `src/content/mixins/<slug>.mdx`. The entry `id` is the extension-less filename, which is the URL slug. There is **no `media/` directory, no cover image, and no `author` field** — mixins carry no byline, and nothing renders an avatar for them.
+- `published` is a **full ISO 8601 timestamp** (e.g. `2026-03-05T09:30:00-05:00`) because a mixin shows a date *and* time. `created`/`modified` stay date-only. Site time is fixed to **`America/New_York`** (`SITE_TIMEZONE` in `src/scripts/feed.ts`); `DateTimeBug` and `ArticleStats` are given the same zone so they cannot disagree across midnight.
+- **Tags normalize to lower_snake_case** via `normalizeTag()` in `src/scripts/tags.ts` — applied in the mixin schema, again when aggregating tag pages, and in `Tags.astro` when building tag hrefs, so a frontmatter `AI` and a frontmatter `ai` are one tag page rather than two. Mixin tags therefore merge with article tags.
+- Routes: `/mixins/<slug>` for one mixin, and a **full-body index at `/mixins`, paginated 25 per page** as `/mixins/page/N` (static, build-time; no infinite scroll and no client JS).
+- The homepage renders the **newest 5** mixins directly under the featured hero, above the article gallery. Mixins also appear on **section pages**, **tag pages**, and in the **RSS feed**, interleaved with articles by date.
+- `published` may be absent on an existing article; the feed and every sort fall back to `created` so nothing is dateless. `ArticlePreview` does **not** fall back and renders the literal string `INVALID DATE` for such articles — a pre-existing bug, not a mixin one.
 
 ## Environment
 
