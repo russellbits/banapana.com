@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import MixinLayout from '@layouts/MixinLayout.astro';
+import { getPublishedCollection } from '@scripts/utils.ts';
+
+export async function getStaticPaths() {
+  const mixins = await getPublishedCollection('mixins');
+
+  return mixins.map(entry => {
+    return {
+      params: { slug: entry.id },
+      props: { entry },
+    };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+// Same word-count rule as src/pages/articles/[...slug].astro.
+const cleanText = (entry.body || '').replace(/[#*`\-_\[\]\(\)]/g, '').trim();
+const word_count = cleanText ? cleanText.split(/\s+/).length : 0;
+
+const mixin = {
+  ...entry.data,
+  slug: entry.id,
+  word_count,
+};
+---
+<MixinLayout mixin={mixin}>
+  <Content />
+</MixinLayout>
