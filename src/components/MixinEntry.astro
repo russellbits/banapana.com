@@ -10,7 +10,7 @@ const { Content } = await render(entry);
 <!-- The rendered body sits inside <article> so the global _article.scss typography
      (article p, article img, headings) applies, exactly as it does on the mixin's
      own page. The scoped rule below undoes only the full-page article box. -->
-<article class="mixin-entry-body">
+<article class="mixin">
   <header>
     <h2><a href={`/mixins/${entry.id}`}>{entry.data.title}</a></h2>
     <p class="meta">
@@ -22,28 +22,32 @@ const { Content } = await render(entry);
 </article>
 
 <style lang="scss" define:vars={{ section_color }}>
-  .mixin-entry-body {
+  .mixin {
     min-height: auto;
     max-width: 100%;
     padding: 0;
     margin: 0 0 2rem;
   }
 
-  .mixin-entry-body h2 {
+  .mixin h2 {
     margin: 0;
     font-size: 1.8rem;
   }
 
-  .mixin-entry-body h2 a {
-    color: var(--color-heading);
+  .mixin h2 a {
+    color: var(--section_color);
     text-decoration: none;
   }
 
-  .mixin-entry-body h2 a:hover {
+  .mixin h2 a:hover {
     text-decoration: underline;
   }
 
-  .mixin-entry-body .meta {
+  p, article p, .mixin p {
+      text-indent: 0 !important;
+  }
+
+  .mixin .meta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -51,7 +55,7 @@ const { Content } = await render(entry);
     margin: 0 0 0.5rem;
   }
 
-  .mixin-entry-body .meta a {
+  .mixin .meta a {
     font-family: 'Fira Sans', sans-serif;
     font-size: 0.8rem;
     font-weight: bold;

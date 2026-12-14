@@ -2,25 +2,30 @@
 import { get_section_properties } from '@scripts/banapana_config.js';
 import Layout from '@layouts/Layout.astro';
 import MixinCover from '@components/MixinCover.astro';
-import ArticleStats from '@components/ArticleStats.astro';
 import Tags from '@components/Tags.astro';
 
 const { mixin } = Astro.props;
 const { section_color } = get_section_properties(mixin.section);
 ---
-<!-- Deliberately bare next to ArticleLayout: no cover image, no byline, no Disqus.
-     `timeZone` matches DateTimeBug's so the two dates cannot disagree across midnight. -->
+
 <Layout>
-  <MixinCover title={mixin.title} published={mixin.published} section_slug={mixin.section} />
-  <article>
-    <ArticleStats
-      word_count={mixin.word_count}
-      published={mixin.published}
-      section_slug={mixin.section}
-      showAuthor={false}
-      timeZone="America/New_York"
-    />
-    <Tags tags={mixin.tags} sectionColor={section_color} />
+  <article class="mixin">
+    <MixinCover title={mixin.title} published={mixin.published} section_slug={mixin.section} />
     <slot />
+    <div class="tag-container"><Tags tags={mixin.tags} sectionColor={section_color} /></div>
   </article>
 </Layout>
+
+<style lang="scss">
+    article.mixin {
+        max-width: 33vw;
+    }
+    article.mixin p {
+        text-indent: 0;
+    }
+    article > div.tag-container {
+        border-top: 1px solid #999999;
+        padding: 10px 0;
+        margin-top: 30px;
+    }
+</style>
