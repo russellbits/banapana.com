@@ -34,8 +34,11 @@ const { Content } = await render(entry);
     font-size: 1.8rem;
   }
 
+  // `section_color` is the "R, G, B" triplet from banapana_config, not a colour, so
+  // it must be wrapped: `color: var(--section_color)` is invalid and gets dropped,
+  // leaving the heading to inherit the global heading colour.
   .mixin h2 a {
-    color: var(--section_color);
+    color: rgb(var(--section_color));
     text-decoration: none;
   }
 
@@ -61,5 +64,14 @@ const { Content } = await render(entry);
     font-weight: bold;
     text-transform: uppercase;
     color: rgb(var(--section_color));
+  }
+
+  // DateTimeBug carries `margin: 3px`, which leaves the date 3px right of the
+  // mixin's left edge instead of flush with the headline above it. It is a child
+  // component, so select it as the first child of the meta row, and wrap that in
+  // `:global()`: a scoped `:nth-child(1)` has no element for Astro to attach the
+  // scope attribute to, so it drops the rule and nothing changes.
+  .mixin .meta > :global(:nth-child(1)) {
+    margin-left: 0;
   }
 </style>
