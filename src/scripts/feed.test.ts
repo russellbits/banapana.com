@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SITE_TIMEZONE, collectTags, excerpt, formatMixinDateTime,
+  paginate, sortByPublishedDesc, totalPages,
+} from './feed';
+
+const at = (iso: string) => ({ data: { published: new Date(iso) } });
+
+describe('formatMixinDateTime', () => {
+  it('renders MMM d HH:mm in site timezone', () =>
+    expect(formatMixinDateTime(new Date('2026-03-05T14:30:00Z'))).toBe('MAR 5 09:30'));
+  it('uses 24-hour time and rolls the day back across midnight', () =>
+    expect(formatMixinDateTime(new Date('2026-03-05T02:30:00Z'))).toBe('MAR 4 21:30'));
+  it('renders midnight as 00:00, not 24:00', () =>
+    expect(formatMixinDateTime(new Date('2026-03-05T05:00:00Z'))).toBe('MAR 5 00:00'));
+  it('handles the DST fall-back boundary', () => {
+    expect(formatMixinDateTime(new Date('2026-11-01T06:30:00Z'))).toBe('NOV 1 01:30');
+    expect(formatMixinDateTime(new Date('2026-11-01T07:30:00Z'))).toBe('NOV 1 02:30');
+  });
+  it('returns empty string for a missing timestamp', () =>
+    expect(formatMixinDateTime(undefined)).toBe(''));
+  it('defaults to the site timezone', () =>
+    expect(formatMixinDateTime(new Date('2026-03-05T14:30:00Z'), SITE_TIMEZONE)).toBe('MAR 5 09:30'));
+});
+
+describe('sortByPublishedDesc', () => {
+  it('sorts newest first', () => {
+    const out = sortByPublishedDesc([at('2026-01-01T00:00:00Z'), at('2026-03-01T00:00:00Z')]);
+    expect(out[0].data.published!.toISOString()).toBe('2026-03-01T00:00:00.000Z');
+  });
+  it('sorts entries with no published date to the end', () => {
+    const out = sortByPublishedDesc([{ data: {} }, at('2026-01-01T00:00:00Z')]);
+    expect(out[out.length - 1].data.published).toBeUndefined();
+  });
+  it('accepts a data selector', () => {
+    const feed = [
+      { entry: { data: { published: new Date('2026-01-01T00:00:00Z') } } },
+      { entry: { data: { published: new Date('2026-03-01T00:00:00Z') } } },
+    ];
+    const out = sortByPublishedDesc(feed, i => i.entry.data);
+    expect(out[0].entry.data.published!.toISOString()).toBe('2026-03-01T00:00:00.000Z');
+  });
+});
+
+describe('paginate / totalPages', () => {
+  const items = Array.from({ length: 26 }, (_, i) => i);
+  it('page 1 takes the first 25', () => expect(paginate(items, 1, 25)).toEqual(items.slice(0, 25)));
+  it('page 2 takes the remainder', () => expect(paginate(items, 2, 25)).toEqual([25]));
+  it('out-of-range page is empty', () => expect(paginate(items, 3, 25)).toEqual([]));
+  it('totalPages rounds up', () => expect(totalPages(26, 25)).toBe(2));
+  it('totalPages is at least 1 when empty', () => expect(totalPages(0, 25)).toBe(1));
+  it('fewer than one page yields one page', () => expect(totalPages(3, 25)).toBe(1));
+});
+
+describe('collectTags', () => {
+  it('flattens, normalizes, dedupes and sorts', () =>
+    expect(collectTags([
+      { data: { tags: ['AI', 'alignment'] } },
+      { data: { tags: ['ai', 'Cognitive Sovereignty'] } },
+      { data: {} },
+    ])).toEqual(['ai', 'alignment', 'cognitive_sovereignty']));
+});
+
+describe('excerpt', () => {
+  it('strips markdown and truncates', () =>
+    expect(excerpt('# Hi\n\n**Bold** [link](https://x.test)', 20)).toBe('Hi Bold link'));
+});
