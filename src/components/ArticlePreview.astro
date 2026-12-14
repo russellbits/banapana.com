@@ -35,7 +35,7 @@ const coverImageAsset = coverImages[targetImagePath]?.default || genericCover;
 </div>
 
 <!-- Note to self: this variable injection isn't doing anything here; I want to remember the technique. -->
-<style define:vars={{ section_color }}>
+<style lang="scss" define:vars={{ section_color }}>
 .articlePreview {
     font-size: 12px;
     font-family: sans-serif;

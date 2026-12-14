@@ -77,6 +77,14 @@ Short, social-first pieces that live on the site as first-class content. They fo
 - The homepage renders the **newest 5** mixins directly under the featured hero, above the article gallery. Mixins also appear on **section pages**, **tag pages**, and in the **RSS feed**, interleaved with articles by date.
 - `published` may be absent on an existing article; the feed and every sort fall back to `created` so nothing is dateless. `ArticlePreview` does **not** fall back and renders the literal string `INVALID DATE` for such articles — a pre-existing bug, not a mixin one.
 
+### Styling
+
+- Global styles live in `src/styles/`: `house.scss` is the single entry (imported by `src/layouts/Layout.astro`), and `_article.scss` / `_uberlinks.scss` are `_`-prefixed partials pulled in with `@use`. They compile through Vite's Sass pipeline; the three linktip/tooltip SVGs sit beside them in `src/styles/`.
+- Every `.astro` style block is written as `<style lang="scss">`, even when it needs no SCSS feature — Storybook's component-styling pipeline (`.storybook/component-scss.js`) keys off the `lang` attribute to compile the block, so a plain `<style>` block would render unstyled there. (`src/stories/Configure.mdx` keeps a plain `<style>`; it is Storybook docs markup, not an `.astro` component.)
+- A component may `@use '../styles/<partial>' as *;` to share mixins and variables with the global stylesheets.
+- Fonts are referenced as absolute `/fonts/…` URLs so they resolve the same from a component, the global sheet, and the built output.
+- The framework's `Skipping <style lang="scss">` warning is expected and filtered in `.storybook/preview.js`; it appears because the framework cannot compile preprocessed blocks itself.
+
 ## Environment
 
 `.env` is gitignored and holds secrets — never commit or print it:
