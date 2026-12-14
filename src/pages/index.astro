@@ -28,10 +28,14 @@ import LatestMixins from '@components/LatestMixins.astro';
 // an explicit `grid-column: 2` on the first item makes auto-placement push the
 // gallery into row 2 — a vertical stack — because grid auto-placement never moves
 // backwards. Areas state the intended arrangement directly.
+//
+// Mixins take the two-unit span and the gallery the third. They sit on the left so
+// that the desktop visual order matches the DOM order (mixins first), which is also
+// the order the stack uses on narrow screens.
 #index {
     display: grid;
     grid-template-columns: 2fr 1fr;
-    grid-template-areas: 'articles mixins';
+    grid-template-areas: 'mixins articles';
     gap: 24px 15px;
     align-items: start;
     width: 100%;
@@ -40,7 +44,7 @@ import LatestMixins from '@components/LatestMixins.astro';
     padding: 0 16px;
 }
 
-// Article gallery: two of the three columns.
+// Article gallery: one of the three columns.
 #index > :global(.gallery) {
     grid-area: articles;
     // The gallery centres itself inside a 1040px page; inside a grid cell that
@@ -49,7 +53,7 @@ import LatestMixins from '@components/LatestMixins.astro';
     margin: 0;
 }
 
-// Mixins: the third column.
+// Mixins: two of the three columns.
 #index > :global(#latest-mixins) {
     grid-area: mixins;
     max-width: none;
