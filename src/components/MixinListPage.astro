@@ -1,0 +1,51 @@
+---
+import Layout from '@layouts/Layout.astro';
+import MixinEntry from '@components/MixinEntry.astro';
+
+const { entries, page, totalPages } = Astro.props;
+const hasPrev = page > 1;
+const hasNext = page < totalPages;
+// Page 1 lives at /mixins, not /mixins/page/1.
+const prevLink = page - 1 === 1 ? '/mixins' : `/mixins/page/${page - 1}`;
+---
+<Layout>
+  <h1 class="mixins-title">Mixins</h1>
+  <div class="mixins-list">
+    {entries.map(entry => <MixinEntry entry={entry} />)}
+  </div>
+  <nav class="mixins-pagination" aria-label="Mixin pages">
+    {hasPrev && <a href={prevLink} rel="prev">← Newer</a>}
+    <span class="mixins-page-count">Page {page} of {totalPages}</span>
+    {hasNext && <a href={`/mixins/page/${page + 1}`} rel="next">Older →</a>}
+  </nav>
+</Layout>
+
+<style>
+  .mixins-title {
+    max-width: 960px;
+    margin: 2rem auto 0;
+    padding: 0 16px;
+  }
+
+  .mixins-list {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .mixins-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 960px;
+    margin: 0 auto 4rem;
+    padding: 1rem 16px;
+    font-family: 'Fira Sans', sans-serif;
+    font-size: 0.9rem;
+  }
+
+  .mixins-page-count {
+    color: var(--color-muted);
+  }
+</style>

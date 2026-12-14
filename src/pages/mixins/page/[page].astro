@@ -1,0 +1,23 @@
+---
+import { getPublishedCollection, PAGE_SIZE } from '@scripts/utils.ts';
+import { paginate, sortByPublishedDesc, totalPages } from '@scripts/feed';
+import MixinListPage from '@components/MixinListPage.astro';
+
+// Pages 2+. Starting the enumeration at 2 means a feed that fits on one page
+// generates no /mixins/page/* routes at all.
+export async function getStaticPaths() {
+  const mixins = sortByPublishedDesc(await getPublishedCollection('mixins'));
+  const pages = totalPages(mixins.length, PAGE_SIZE);
+
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: { entries: paginate(mixins, page, PAGE_SIZE), page, totalPages: pages },
+    };
+  });
+}
+
+const { entries, page, totalPages: pages } = Astro.props;
+---
+<MixinListPage entries={entries} page={page} totalPages={pages} />

@@ -1,0 +1,14 @@
+---
+import { getPublishedCollection, PAGE_SIZE } from '@scripts/utils.ts';
+import { paginate, sortByPublishedDesc, totalPages } from '@scripts/feed';
+import MixinListPage from '@components/MixinListPage.astro';
+
+const mixins = sortByPublishedDesc(await getPublishedCollection('mixins'));
+const page = 1;
+const pages = totalPages(mixins.length, PAGE_SIZE);
+---
+<MixinListPage
+  entries={paginate(mixins, page, PAGE_SIZE)}
+  page={page}
+  totalPages={pages}
+/>
