@@ -3,11 +3,12 @@ import PageLayout from '@layouts/PageLayout.astro'
 import Layout from '@layouts/PageLayout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
-import { getPublishedCollection } from '@scripts/utils.ts';
+import { getPublishedFeed } from '@scripts/utils.ts';
+import { sortByPublishedDesc } from '@scripts/feed';
 import { get_section_properties } from '@scripts/banapana_config.js'
 
 export async function getStaticPaths() {
-  const allArticles = await getPublishedCollection('articles');
+  const feed = await getPublishedFeed();
 
   // Define your six official snake_case sections
   const officialSections = [
@@ -20,51 +21,46 @@ export async function getStaticPaths() {
     'banapana'
   ];
 
-  // Map over each section to generate the static routes
+  // Map over each section to generate the static routes. Articles and mixins
+  // share a section, so they are listed together.
   return officialSections.map(sectionSlug => {
-    const filteredArticles = allArticles.filter(article =>
-      article.data?.section === sectionSlug
-    );
+    const items = feed.filter(item => item.entry.data?.section === sectionSlug);
 
     return {
       params: { section: sectionSlug },
-      props: { articles: filteredArticles }
+      props: { items }
     };
   });
 }
 
 const { section } = Astro.params;
-const { articles } = Astro.props;
+const { items } = Astro.props;
 
 // Use your existing helper script to translate snake_case into the clean visual title and color
 const section_properties = get_section_properties(section);
 const displayTitle = section_properties?.label || section.replace('_', ' ');
 
 // Sort the section posts by publication date (Newest to Oldest)
-const sortedArticles = articles.sort((a, b) =>
-  new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
-);
+const sortedItems = sortByPublishedDesc(items, item => item.entry.data);
 ---
 <Layout pageTitle={displayTitle}>
     <BasicHeader section={section} />
     <div class="gallery">
-        {sortedArticles.length === 0 ? (
-        <p class="no-posts">No articles published under this department yet.</p>
+        {sortedItems.length === 0 ? (
+        <p class="no-posts">No posts published under this department yet.</p>
         ) : (
-        sortedArticles.map((article) => {
-            const safeId = article.id || article.slug || article.url?.split('/').pop() || '';
-
-            return (
+        sortedItems.map((item) => (
             <ArticlePreview
-                title={article.data?.title || article.frontmatter?.title}
-                subtitle={article.data?.subtitle || article.frontmatter?.subtitle}
-                link={safeId}
-                section={article.data?.section || article.frontmatter?.section}
-                author={article.data?.author || article.frontmatter?.author}
-                published={article.data?.published || article.frontmatter?.published}
+                title={item.entry.data.title}
+                subtitle={item.entry.data.subtitle}
+                link={item.entry.id}
+                basePath={item.basePath}
+                section={item.entry.data.section}
+                author={item.entry.data.author}
+                published={item.entry.data.published}
+                showAuthor={item.kind !== 'mixin'}
             />
-            );
-        })
+        ))
         )}
     </div>
 </Layout>
