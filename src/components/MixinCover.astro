@@ -1,0 +1,48 @@
+---
+import BanapanaLogo from '@components/BanapanaLogo.astro';
+import DateTimeBug from '@components/DateTimeBug.astro';
+import SectionTab from '@components/SectionTab.astro';
+import { get_section_properties } from '@scripts/banapana_config.js';
+
+interface Props {
+  title: string;
+  published?: Date | string;
+  section_slug?: string;
+}
+
+const { title, published, section_slug = 'banapana' } = Astro.props;
+const { section_hexColor } = get_section_properties(section_slug);
+---
+<!-- The article hero, shortened: no backdrop, no subtitle, no full-viewport height.
+     The section tab is pinned to the viewport edge by SectionTab's `pinned` placement. -->
+<div id="mixin-hero">
+  <SectionTab section_slug={section_slug} placement="pinned" rotation={Math.floor(Math.random() * 9) - 4} />
+  <a href="/"><BanapanaLogo section_hexColor={section_hexColor} width={'250px'} height={'auto'} /></a>
+  <DateTimeBug timestamp={published} section_slug={section_slug} />
+  <h1>{title}</h1>
+</div>
+
+<style>
+  #mixin-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    margin: 0;
+    padding: 2rem 1rem 1rem;
+  }
+
+  /* Dark text, unlike the article hero: there is no backdrop behind this one. */
+  #mixin-hero h1 {
+    font-family: 'Roboto Slab', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-heading);
+    max-width: 70vw;
+    margin: 0.5rem auto 0;
+  }
+</style>
