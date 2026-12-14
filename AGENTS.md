@@ -80,8 +80,8 @@ Short, social-first pieces that live on the site as first-class content. They fo
 ### Styling
 
 - Global styles live in `src/styles/`: `house.scss` is the single entry (imported by `src/layouts/Layout.astro`), and `_article.scss` / `_uberlinks.scss` are `_`-prefixed partials pulled in with `@use`. They compile through Vite's Sass pipeline; the three linktip/tooltip SVGs sit beside them in `src/styles/`.
-- Every `.astro` style block is written as `<style lang="scss">`, even when it needs no SCSS feature — Storybook's component-styling pipeline (`.storybook/component-scss.js`) keys off the `lang` attribute to compile the block, so a plain `<style>` block would render unstyled there. (`src/stories/Configure.mdx` keeps a plain `<style>`; it is Storybook docs markup, not an `.astro` component.)
-- A component may `@use '../styles/<partial>' as *;` to share mixins and variables with the global stylesheets.
+- Every `.astro` style block is written as `<style lang="scss">`, even when it needs no SCSS feature — `.storybook/component-scss.js` only compiles blocks that carry a `lang` attribute, so a plain `<style>` block falls back to the Astro framework's own unscoped injection instead of the SCSS pipeline. The convention exists so every block travels one pipeline. (`src/stories/Configure.mdx` keeps a plain `<style>`; it is Storybook docs markup, not an `.astro` component.)
+- A component may `@use '../styles/<partial>' as *;` to share mixins and variables with the global stylesheets — the capability is there, though both partials are still plain CSS today (no `@mixin`, `@function`, or `$`-variable).
 - Fonts are referenced as absolute `/fonts/…` URLs so they resolve the same from a component, the global sheet, and the built output.
 - The framework's `Skipping <style lang="scss">` warning is expected and filtered in `.storybook/preview.js`; it appears because the framework cannot compile preprocessed blocks itself.
 
