@@ -9,7 +9,7 @@ const hasNext = page < totalPages;
 const prevLink = page - 1 === 1 ? '/mixins' : `/mixins/page/${page - 1}`;
 ---
 <Layout>
-  <h1 class="mixins-title">Mixins</h1>
+  <h1 class="mixins-title">Banapana in Brief</h1>
   <div class="mixins-list">
     {entries.map(entry => <MixinEntry entry={entry} />)}
   </div>
