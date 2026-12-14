@@ -1,5 +1,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+// Relative on purpose: `utils.ts` imports `astro:content`, which cannot be
+// imported into the file that defines the collections.
+import { normalizeTag } from './scripts/tags';
 
 function deduplicatedGlobLoader(options: Parameters<typeof glob>[0]) {
   const baseLoader = glob(options);
@@ -67,4 +70,17 @@ const articles = defineCollection({
   })
 });
 
-export const collections = { articles };
+const mixins = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/mixins' }),
+  schema: z.object({
+    title: z.string(),
+    section: z.enum(['fabertising','its_thinking','design_science','made_you_look','mind_control','social_butterfly','banapana']).default('banapana'),
+    tags: z.array(z.string()).transform(tags => tags.map(normalizeTag)).optional(),
+    created: z.coerce.date().optional(),
+    modified: z.coerce.date().optional(),
+    published: z.coerce.date().optional(),
+    status: z.string().optional(),
+  }),
+});
+
+export const collections = { articles, mixins };
