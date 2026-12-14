@@ -1,0 +1,78 @@
+---
+import { get_section_properties } from '@scripts/banapana_config.js';
+
+interface Props {
+  section_slug?: string
+  rotation?: number
+  /** `pinned` is the short mixin mini-cover: fixed to the viewport edge, below the menu. */
+  placement?: 'article' | 'pinned'
+}
+
+const { section_slug = '', rotation = 0, placement = 'article' } = Astro.props
+const section_props = get_section_properties(section_slug)
+const section_icon_file_path = section_props?.section_svgFile ? `/symbols/${section_props.section_svgFile}.svg` : null
+---
+{section_props?.section_svgFile && (
+  <a href={`/section/${section_slug}`}>
+    <div
+      class="section-symbol"
+      style={`background-color: rgb(${section_props.section_color});`}
+    >
+      <div class="section-symbol-contents">
+        <img src={section_icon_file_path} alt={section_props.section_label} width="40" height="40" />
+      </div>
+    </div>
+  </a>
+)}
+
+<style lang="scss">
+.section-symbol {
+  display: flex;
+  justify-content: center; // flex-direction defaults to row
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box; // enforces 50px x 50px total footprint including border and padding
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  max-width: 50px;
+  max-height: 50px;
+  padding: 5px;
+  margin: 0;
+  border: 3px solid #fff;
+  border-radius: 8px;
+
+  img {
+    width: 40px;
+    height: 40px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  &-contents {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    gap: 0.3rem;
+    padding: 0.2em 0 0.2em 0.2em;
+    margin-right: -1em;
+  }
+}
+
+// Target the wrapper anchor around the section tab
+a:has(.section-symbol) {
+  display: block;
+  z-index: 800;
+  color: inherit;
+  text-decoration: none;
+  filter: none !important;
+  transition: none !important;
+
+  &:hover {
+    text-decoration: none !important;
+  }
+}
+</style>
