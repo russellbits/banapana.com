@@ -78,8 +78,43 @@ export function collectTags(entries: { data: { tags?: string[] } }[]): string[] 
  * snake_case identifiers inside prose, and treating `_` as emphatic would
  * turn `web_development` into `webdevelopment`.
  */
+/**
+ * Preview date: `MMM d, yyyy` upper-cased, e.g. `DEC 19, 2023`.
+ *
+ * Returns `''` for a missing or unparseable date — a preview must never render
+ * the string "Invalid Date". With no `timeZone` the machine timezone is used,
+ * which is what article previews have always done; mixin previews pass
+ * `SITE_TIMEZONE` so they cannot disagree with the mixin's own page.
+ */
+export function formatPreviewDate(
+  published: Date | string | number | null | undefined,
+  timeZone?: string,
+): string {
+  if (published === undefined || published === null || published === '') return '';
+  const date = published instanceof Date ? published : new Date(published);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+    ...(timeZone ? { timeZone } : {}),
+  }).toUpperCase();
+}
+
+/**
+ * A feed item's description.
+ *
+ * A blank or dash-only `summary` is an editorial placeholder rather than a
+ * description, so it falls through to an excerpt of the body.
+ */
+export function feedDescription(summary: string | undefined, body: string | undefined): string {
+  const trimmed = summary?.trim();
+  if (trimmed && !/^-+$/.test(trimmed)) return trimmed;
+  return excerpt(body ?? '');
+}
+
 export function excerpt(markdown: string, maxChars = 200): string {
   const text = markdown
+    // MDX bodies open with `import`/`export` lines; they are code, not prose.
+    .replace(/^\s*(?:import|export)\s.*$/gm, '')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/`{1,3}([^`]*)`{1,3}/g, '$1')

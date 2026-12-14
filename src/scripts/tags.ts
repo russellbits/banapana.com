@@ -16,3 +16,13 @@ export function normalizeTag(tag: string): string {
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
 }
+
+/**
+ * Normalize a tag list: normalize each value, drop any that normalize to nothing
+ * (a tag like `"!!!"` would otherwise link to `/tags/`), and de-duplicate by
+ * normalized value so `["AI", "ai"]` cannot render two pills pointing at one page.
+ * First-seen order is preserved.
+ */
+export function normalizeTags(tags: string[]): string[] {
+  return [...new Set(tags.map(normalizeTag).filter(Boolean))];
+}

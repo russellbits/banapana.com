@@ -12,3 +12,17 @@ const latest = sortByPublishedDesc(mixins).slice(0, 5);
     {latest.map(entry => <MixinEntry entry={entry} />)}
   </section>
 )}
+
+<style>
+  /* MixinEntry resets the global article box to full width; on /mixins the list
+     wrapper supplies this container, so the homepage strip needs its own. */
+  #latest-mixins {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #latest-mixins .mixins-heading {
+    margin-top: 0;
+  }
+</style>

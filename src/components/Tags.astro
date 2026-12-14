@@ -2,10 +2,22 @@
 import { normalizeTag } from '@scripts/tags';
 
 const { tags, sectionColor } = Astro.props
+
+// One pill per normalized tag: an item tagged both "AI" and "ai" must not render
+// two pills, or link twice to the same page. The first spelling wins for display,
+// and a tag that normalizes to nothing (e.g. "!!!") is dropped rather than
+// linking to /tags/.
+const seen = new Set();
+const visibleTags = (tags ?? []).filter((tag) => {
+  const key = normalizeTag(tag);
+  if (!key || seen.has(key)) return false;
+  seen.add(key);
+  return true;
+});
 ---
 
 <div id="tags">
-    {tags && tags.map((tag, index) => (
+    {visibleTags.map((tag) => (
         <a class="tag" href={`/tags/${normalizeTag(tag)}`}>
         {tag.replace(/\+/g, ' ').replace(/\_/g, ' ')}
         </a>

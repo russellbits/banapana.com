@@ -3,7 +3,7 @@ import Layout from '@layouts/Layout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
 import { getPublishedFeed, normalizeTag } from '@scripts/utils'
-import { collectTags, sortByPublishedDesc } from '@scripts/feed'
+import { SITE_TIMEZONE, collectTags, sortByPublishedDesc } from '@scripts/feed'
 
 export async function getStaticPaths() {
   const feed = await getPublishedFeed();
@@ -43,6 +43,7 @@ const sortedItems = sortByPublishedDesc(items, item => item.entry.data);
                 author={item.entry.data.author}
                 published={item.entry.data.published}
                 showAuthor={item.kind !== 'mixin'}
+                timeZone={item.kind === 'mixin' ? SITE_TIMEZONE : undefined}
             />
         ))}
     </div>

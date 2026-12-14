@@ -1,17 +1,16 @@
 ---
 import { get_section_properties } from '@scripts/banapana_config.js'
+import { formatPreviewDate } from '@scripts/feed'
 import { Image } from 'astro:assets'
 import genericCover from '../assets/images/cover-generic-preview.jpg'
 
-const { title, link, subtitle, section, author, published, basePath = '/articles', showAuthor = true } = Astro.props
+const { title, link, subtitle, section, author, published, basePath = '/articles', showAuthor = true, timeZone } = Astro.props
 const { section_label, section_color } = get_section_properties(section)
 const cleanLink = link.startsWith('/') ? link : `${basePath}/${link}`
-const date = new Date(published)
-const formattedDate = date.toLocaleDateString('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric'
-}).toUpperCase(); // Results in "DEC 19, 2023"
+// Blank when there is no usable date. Mixin callers pass `timeZone` so a preview
+// cannot disagree with the mixin's own page; article callers pass nothing, which
+// keeps using the machine timezone exactly as before.
+const formattedDate = formatPreviewDate(published, timeZone); // e.g. "DEC 19, 2023"
 
 /**
  * Scan the articles folder for all cover previews at build time.

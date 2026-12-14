@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SITE_TIMEZONE, collectTags, excerpt, formatMixinDateTime,
-  paginate, sortByPublishedDesc, totalPages,
+  SITE_TIMEZONE, collectTags, excerpt, feedDescription, formatMixinDateTime,
+  formatPreviewDate, paginate, sortByPublishedDesc, totalPages,
 } from './feed';
 
 const at = (iso: string) => ({ data: { published: new Date(iso) } });
@@ -64,4 +64,41 @@ describe('collectTags', () => {
 describe('excerpt', () => {
   it('strips markdown and truncates', () =>
     expect(excerpt('# Hi\n\n**Bold** [link](https://x.test)', 20)).toBe('Hi Bold link'));
+  it('strips a leading MDX import block', () =>
+    expect(excerpt("import Figure from '@components/Figure.astro'\nimport cover from './media/cover.jpg'\n\nexport const x = 1\n\nReal prose here."))
+      .toBe('Real prose here.'));
+});
+
+describe('formatPreviewDate', () => {
+  it('renders upper-cased MMM d, yyyy', () =>
+    expect(formatPreviewDate(new Date('2026-03-05T14:30:00Z'), 'UTC')).toBe('MAR 5, 2026'));
+  it('returns empty for a missing date', () =>
+    expect(formatPreviewDate(undefined)).toBe(''));
+  it('returns empty for an unparseable date, never "INVALID DATE"', () =>
+    expect(formatPreviewDate('not-a-date')).toBe(''));
+  it('returns empty for an empty string', () =>
+    expect(formatPreviewDate('')).toBe(''));
+  it('honours an explicit timezone so a preview cannot disagree with DateTimeBug', () =>
+    expect(formatPreviewDate(new Date('2026-03-05T02:30:00Z'), SITE_TIMEZONE)).toBe('MAR 4, 2026'));
+  it('leaves the machine timezone in use when none is given', () =>
+    expect(formatPreviewDate(new Date('2026-03-05T14:30:00Z'), undefined))
+      .toBe(new Date('2026-03-05T14:30:00Z').toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric',
+      }).toUpperCase()));
+});
+
+describe('feedDescription', () => {
+  it('keeps a real summary', () =>
+    expect(feedDescription('Real summary', 'Body text')).toBe('Real summary'));
+  it('treats a blank summary as absent', () =>
+    expect(feedDescription('', 'Body text')).toBe('Body text'));
+  it('treats a whitespace-only summary as absent', () =>
+    expect(feedDescription('   ', 'Body text')).toBe('Body text'));
+  it('treats a dash-only placeholder summary as absent', () =>
+    expect(feedDescription('--', 'Body text')).toBe('Body text'));
+  it('falls back to an excerpt when there is no summary', () =>
+    expect(feedDescription(undefined, 'Body text')).toBe('Body text'));
+  it('strips imports from the excerpt it falls back to', () =>
+    expect(feedDescription('', "import Figure from '@components/Figure.astro'\n\nReal prose."))
+      .toBe('Real prose.'));
 });
