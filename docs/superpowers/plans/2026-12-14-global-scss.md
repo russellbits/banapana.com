@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make SCSS the single styling language for the site — the global stylesheets and all 25 `.astro` style blocks — with the rendered result provably unchanged.
+**Goal:** Make SCSS the single styling language for the site — the global stylesheets and all 24 `.astro` style blocks — with the rendered result provably unchanged.
 
 **Architecture:** The global styles move from unprocessed static files in `public/styles/` to `src/styles/*.scss` compiled by Vite, loaded by an ESM import in `Layout.astro` and by the same entry in Storybook's `preview.js`. Every component style block gains `lang="scss"` so one Storybook pipeline (`.storybook/component-scss.js`, already present) serves them all. No CSS content changes.
 
@@ -53,7 +53,10 @@ The spec implies these inputs; no task's ordinary build step exercises them. Eac
 Run the executing-plans workspace script for this plan to get `$WS`, then from `build/` (after `npm run build`) concatenate the three currently-served stylesheets in cascade order into `$WS/baseline.css`:
 
 ```bash
-cat build/styles/house.css build/styles/article.css build/styles/uberlinks.css > "$WS/baseline.css"
+# CORRECTED after Task 1 (supervisor ruling): `house.css` opens with its two
+# `@import`s, so the browser applies article and uberlinks BEFORE house's own
+# rules. The original order here was wrong and made Step 6 unreachable.
+cat build/styles/article.css build/styles/uberlinks.css build/styles/house.css > "$WS/baseline.css"
 ```
 
 Record `wc -c "$WS/baseline.css"` — expect roughly 14,000 bytes.
@@ -125,10 +128,12 @@ git commit -m "refactor: compile the global styles from src/styles as SCSS"
 
 ---
 
-### Task 2: Convert the 17 plain style blocks, and stop the framework's stale warning
+### Task 2: Convert the 16 plain style blocks, and stop the framework's stale warning
 
 **Files:**
-- Modify (17): `src/components/{ArticleCover,BasicHeader,DateTimeBug,Disqus,Equation,Figure,Footer,LatestMixins,Menu,MixinCover,MixinListPage,SectionTab,Sidebar,Sidebar.old,Social}.astro`, `src/layouts/ArticleLayout.astro`, `src/pages/index.astro`
+- Modify (16): `src/components/{ArticleCover,BasicHeader,DateTimeBug,Disqus,Equation,Figure,Footer,LatestMixins,Menu,MixinCover,MixinListPage,SectionTab,Sidebar,Sidebar.old,Social}.astro`, `src/pages/index.astro`
+  - **Corrected after Task 1's review:** `src/layouts/ArticleLayout.astro` was wrongly listed here in the first draft. It has no `<style>` block — the original `grep '<style'` matched the comment at `ArticleLayout.astro:30`. There are 24 real style blocks, not 25, and 16 plain ones, not 17.
+- Modify: `src/components/MixinEntry.astro:10` — the comment says "the global article.css typography"; Task 1 renamed that sheet, so the comment is now stale.
 - Modify: `.storybook/preview.js` (the warning filter)
 - Workspace: `$WS/compare-page-css.mjs`
 
@@ -144,7 +149,7 @@ The same comparison as Task 1, but it takes two build directories and, for every
 
 Copy `build/` to `$WS/before-build/`.
 
-- [ ] **Step 3: Convert the 17 blocks**
+- [ ] **Step 3: Convert the 16 blocks**
 
 For each file in the list above, change `<style>` to `<style lang="scss">`. Nothing inside the block changes.
 

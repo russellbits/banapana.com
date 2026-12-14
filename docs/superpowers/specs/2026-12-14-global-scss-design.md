@@ -39,7 +39,7 @@ Rename the three files, `@import url()` → `@use`, absolutise the font URLs, re
 - **The font URLs are relative** — `url('../fonts/RobotoSlab-VariableFont.woff2')` and two `FiraCode` faces. They resolve to `/fonts/…` *because* the file lives in `/styles/`. Moved to `src/styles/`, `../fonts/` would resolve to the non-existent `src/fonts/`. They must become absolute `/fonts/…`, which serves the **identical URL**, so nothing changes for the browser. The fonts stay in `public/fonts/`.
 - `@import url('./x.css')` **cannot** survive as-is: Sass passes `url(...)` imports through to the output, and the browser would then request `/article.css` relative to the bundled stylesheet. It must be `@use` (Sass inlines it). `@use` emits the used modules' CSS before the file's own rules — the same order the browser sees today, so the cascade is preserved.
 - Three SVG files sit in `public/styles/` and are **referenced by nothing** in the repo (`linktip-arrow.svg`, `linktip-bubble.svg`, `tooltip-bubble.svg`, and `uberlinks.css` has no `url()` for them). They move to `src/styles/` with everything else, which is harmless and makes them importable by Vite later if they are ever wired up.
-- 25 `.astro` files have a `<style>` block; 1 is already `lang="scss"`. 6 carry `define:vars`, 1 carries `is:global`, the rest are bare.
+- 24 `.astro` files have a `<style>` block; 1 is already `lang="scss"`. 6 carry `define:vars`, 1 carries `is:global`, the remaining 16 are bare. (`layouts/ArticleLayout.astro` is *not* among them — an earlier count of 25 matched a comment there, corrected during Task 1's review.)
 - `define:vars` combined with `lang="scss"` is **confirmed fine by the operator** — `<style lang="scss" define:vars={{ section_color }}>` is the intended form. The mechanism is orthogonal to sass anyway: `define:vars` sets the custom properties on the element's `style` attribute in the rendered HTML, and the CSS only ever reads `var(--x)`, which sass passes through untouched. No contingency is needed. The six components that use it are still covered by the computed-style checks below, because their colours *are* computed styles.
 
 ## Design
@@ -72,7 +72,7 @@ and its three `@font-face` `src` values become `/fonts/…`.
 
 ### Component style blocks
 
-All 25 become `lang="scss"`, keeping their existing directives:
+All 24 become `lang="scss"`, keeping their existing directives:
 
 | Current | Becomes |
 | :-- | :-- |
@@ -80,13 +80,13 @@ All 25 become `lang="scss"`, keeping their existing directives:
 | `<style define:vars={{ … }}>` | `<style define:vars={{ … }} lang="scss">` |
 | `<style is:global>` | `<style is:global lang="scss">` |
 
-Includes `layouts/ArticleLayout.astro` and `pages/index.astro` (not components, but they have style blocks) and `components/Sidebar.old.astro` (dead code per `AGENTS.md`, converted only for uniformity).
+Includes `pages/index.astro` (not a component, but it has a style block) and `components/Sidebar.old.astro` (dead code per `AGENTS.md`, converted only for uniformity).
 
 No block's *contents* change in this migration.
 
 ### The Storybook warning
 
-`.storybook/component-scss.js` (added earlier) compiles every `<style lang="scss">` block, so these blocks will render correctly. But `@storybook-astro/framework` will still print `Skipping <style lang="scss"> … preprocessed styles are not supported` for **each** one. Today that fires for a single component; after this change it would fire ~25 times and drown real warnings.
+`.storybook/component-scss.js` (added earlier) compiles every `<style lang="scss">` block, so these blocks will render correctly. But `@storybook-astro/framework` will still print `Skipping <style lang="scss"> … preprocessed styles are not supported` for **each** one. Today that fires for a single component; after this change it would fire ~24 times and drown real warnings.
 
 **My call:** filter that one exact message in Storybook's preview, with a comment saying why and pointing at `component-scss.js`. It is a false signal, not a suppressed real one. Any other warning still prints.
 
@@ -110,6 +110,6 @@ The point of the exercise is that nothing looks different, so the evidence matte
 
 ## What is left to the builder
 
-- The order of the 25 conversions (grouped, verified in batches, rather than one commit per file).
+- The order of the 24 conversions (grouped, verified in batches, rather than one commit per file).
 - Whether `Sidebar.old.astro` should instead be deleted — it is dead code, and deleting it is a different decision than converting it.
 - Whether to delete the three unreferenced SVGs.
