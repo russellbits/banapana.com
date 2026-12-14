@@ -1,0 +1,87 @@
+# AGENTS.md
+
+## What this is
+
+`banapana-com` is the **Astro static site generator** project for **Banapana!** ("Our Minds on Media"), a McLuhan-inspired publication examining how media and perceptual technology affect cognition. It is a content-heavy, mostly static blog — articles in Markdown/MDX, rendered to static HTML and deployed over FTP.
+
+- Framework: **Astro** (`astro@^7`, ESM, `"type": "module"`)
+- Node: **>=22.12.0**
+- Integrations: `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/markdown-remark` (custom unified pipeline)
+- Markdown extras: KaTeX math (`remark-math` + `rehype-katex`), `remark-attributes`, Shiki theme `github-light`
+- Components/stories: Storybook 10 + `@storybook-astro/framework`
+- Tests: Vitest with Storybook browser tests (Playwright/Chromium)
+
+## Astro docs MCP server
+
+The official **Astro framework documentation MCP server** is installed:
+
+- URL: `https://mcp.docs.astro.build/mcp`
+- Tool: `mcp_search_astro_docs` — search the official Astro docs
+- Config: global Pi config at `~/.pi/agent/mcp-adapter.json` (server key `mcp`)
+
+Use it (e.g. `mcp({ tool: "mcp_search_astro_docs", args: { query: "..." } })`) whenever you need current Astro APIs, content collections, config, or routing guidance rather than guessing. This project pins `astro@^7`; the docs server reflects the latest docs, so check version notes in results when behavior looks newer than the installed major.
+
+## Commands
+
+Run from the project root.
+
+| Command | What it does |
+| :--- | :--- |
+| `npm run dev` | Dev server (`astro dev --host 0.0.0.0`). **Port 21141** (set in `astro.config.mjs`), not the Astro default 4321. |
+| `npm run build` | Production build to **`./build`** (`outDir` is overridden; **not** `dist/`). |
+| `npm run preview` | Preview the build locally. |
+| `npm run astro ...` | Astro CLI (`astro add`, `astro check`, etc.). |
+| `npm run storybook` | Storybook dev server on port 6006. |
+| `npm run storybook:build` | Static Storybook build (`storybook-static/`, gitignored). |
+| `npm run deploy` | `npm run build` then `node scripts/deploy.js` — FTP upload. |
+
+## Project structure
+
+```
+astro.config.mjs        site config (site URL, port 21141, outDir ./build, integrations, markdown pipeline)
+src/
+  content.config.ts     content collection definitions (schema + custom glob loader)
+  content/articles/     article entries: <slug>/article.md|article.mdx + media/
+  layouts/              Layout.astro, PageLayout.astro, ArticleLayout.astro
+  pages/                file-based routes: index, colophon, rss.xml.js,
+                        articles/[...slug].astro, section/[section].astro, tags/[tag].astro
+  components/           .astro components (+ colocated .stories.js)
+  scripts/              banapana_config.js (site info + section theme map), menu.js, utils.ts
+  stories/              generic Storybook examples
+public/                 static assets
+scripts/deploy.js       FTP deploy (ftp-deploy, reads .env)
+```
+
+Path aliases (from `tsconfig.json`, extends `astro/tsconfigs/strict`): `@components/*`, `@scripts/*`, `@layouts/*`.
+
+## Content conventions
+
+- Each article lives in its own folder: `src/content/articles/<slug>/article.md` **or** `article.mdx`, with images in `media/`.
+- The `articles` collection uses a custom `deduplicatedGlobLoader` in `src/content.config.ts`. When both `article.md` and `article.mdx` exist in the same folder, **the `.mdx` wins** and the entry `id` is normalized to the folder name (the slug). MDX is preferred for pieces needing components (e.g. `Figure.astro`) or imported images.
+- Frontmatter schema: `title` (required), plus optional `subtitle`, `created`, `modified`, `published` (coerced to dates), `author`, `summary`, `tags`, `status`, `cover` (image), and `section`.
+- `section` is one of `fabertising`, `its_thinking`, `design_science`, `made_you_look`, `mind_control`, `social_butterfly`, `banapana` (default `banapana`). Section labels, colors, gradients, and SVG assets live in `src/scripts/banapana_config.js` (`SECTIONS` / `get_section_properties`). Extra frontmatter keys (e.g. `column`) are currently tolerated by Zod but are not part of the schema.
+- Drafts: `status: draft` entries are filtered out by `getPublishedCollection()` in `src/scripts/utils.ts`. In dev, drafts show unless `SHOW_DRAFTS=false`; in production only `status !== 'draft'` is published.
+- Word count is computed in `src/pages/articles/[...slug].astro` from `entry.body`, so the article body must be retained by the loader.
+
+## Environment
+
+`.env` is gitignored and holds secrets — never commit or print it:
+
+- `SHOW_DRAFTS` — controls draft visibility (see above)
+- `FTP_HOST`, `FTP_PORT`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_PATH` — FTP deploy target
+
+## Deployment
+
+`npm run deploy` builds and uploads `./build` to the FTP host (`scripts/deploy.js`). Deploy is **not** atomic and does not delete remote files (`deleteRemote: false`); stale remote files persist.
+
+## Editorial work
+
+This repo ships a project skill at `.pi/agent/skills/banapana-editorial.md/` (Pi skill name `banapana-editorial`) covering the publication's voice, article architecture, and multi-platform publishing workflow (Substack, Medium, Hacker News, social). Load it before drafting or editing articles. Site-level config values (site title, slogan, description, featured article) are in `src/scripts/banapana_config.js`.
+
+## Gotchas
+
+- Build output is `build/`, not `dist/` — don't assume Astro defaults.
+- Dev server is on port **21141**; `README.md` is the unmodified Astro starter and still says 4321 and `dist/`. Trust `astro.config.mjs`.
+- `src/components/Sidebar.old.astro` is a leftover; check before using or deleting.
+- `src/scripts/banapana_config.js` has an unused import of `extractDescription` from `storybook/internal/csf-tools` (line 1). It is dead code, but it pulls a Storybook devDependency into a runtime module imported by nearly every layout/component — safe to remove and worth cleaning up.
+- `.pi/` is currently untracked in git.
