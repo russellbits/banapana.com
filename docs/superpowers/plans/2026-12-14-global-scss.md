@@ -48,7 +48,7 @@ The spec implies these inputs; no task's ordinary build step exercises them. Eac
 - Produces: `src/styles/house.scss` as the single global entry, importing `_article.scss` and `_uberlinks.scss` via `@use`. Later tasks rely on `src/styles/` existing as the partials root for `@use '../styles/<name>'`.
 - Consumes: nothing.
 
-- [ ] **Step 1: Create the workspace and capture the baseline**
+- [x] **Step 1: Create the workspace and capture the baseline**
 
 Run the executing-plans workspace script for this plan to get `$WS`, then from `build/` (after `npm run build`) concatenate the three currently-served stylesheets in cascade order into `$WS/baseline.css`:
 
@@ -61,7 +61,7 @@ cat build/styles/article.css build/styles/uberlinks.css build/styles/house.css >
 
 Record `wc -c "$WS/baseline.css"` — expect roughly 14,000 bytes.
 
-- [ ] **Step 2: Write the comparison script `$WS/compare-css.mjs`**
+- [x] **Step 2: Write the comparison script `$WS/compare-css.mjs`**
 
 A throwaway characterisation harness, not a committed test. Behaviour:
 - Parse two CSS sources with `postcss` (already in `node_modules`; `import postcss from 'postcss'`).
@@ -70,11 +70,11 @@ A throwaway characterisation harness, not a committed test. Behaviour:
 - Ignore: comments, `@charset`, and the two `@import` statements themselves.
 - Print every difference (missing rule, extra rule, changed declarations, moved position) with its index, and exit non-zero when any exist.
 
-- [ ] **Step 3: Prove the harness can fail**
+- [x] **Step 3: Prove the harness can fail**
 
 Copy the baseline, delete one declaration from the copy, run the comparator against it, and confirm it exits non-zero and names that declaration. Restore. A comparator that has never reported a difference is not evidence.
 
-- [ ] **Step 4: Move the stylesheets and rewrite the imports**
+- [x] **Step 4: Move the stylesheets and rewrite the imports**
 
 ```bash
 git mv public/styles/house.css src/styles/house.scss
@@ -87,13 +87,13 @@ In `src/styles/house.scss`: replace the two `@import url('./article.css');` / `@
 
 Do not otherwise edit the CSS.
 
-- [ ] **Step 5: Point the site and Storybook at the new entry**
+- [x] **Step 5: Point the site and Storybook at the new entry**
 
 - `src/layouts/Layout.astro`: delete the `<link rel="stylesheet" href="/styles/house.css" />` line and add `import '../styles/house.scss';` to the frontmatter, with the other imports.
 - `.storybook/preview-head.html`: delete the `<link>` line (leave the file in place).
 - `.storybook/preview.js`: add `import '../src/styles/house.scss';` above the existing `virtual:component-scss` import.
 
-- [ ] **Step 6: Build and prove the CSS is unchanged**
+- [x] **Step 6: Build and prove the CSS is unchanged**
 
 ```bash
 npm run build
@@ -103,7 +103,7 @@ Expect 155 pages. Then extract the built page's CSS — the linked `/_astro/*.cs
 
 Expected: exit 0, no differences. A cascade that reordered shows up here as a moved-position difference.
 
-- [ ] **Step 7: Prove the page still carries its styles and its fonts**
+- [x] **Step 7: Prove the page still carries its styles and its fonts**
 
 Serve `build/` and check, on `http://localhost:4173/articles/align-ai-align-humans/`:
 
@@ -111,7 +111,7 @@ Serve `build/` and check, on `http://localhost:4173/articles/align-ai-align-huma
 - An `article p` has `font-family` starting `Georgia` and `text-indent` of `32px` (base typography survived).
 - Each `@font-face` URL in the built CSS returns HTTP 200 (three font files), and the served path is `/fonts/…`.
 
-- [ ] **Step 8: Verify Storybook compiles the same entry**
+- [x] **Step 8: Verify Storybook compiles the same entry**
 
 ```bash
 npm run storybook:build
@@ -119,7 +119,7 @@ npm run storybook:build
 
 Expected: succeeds, and the build contains the global rules (e.g. a `:root` custom property). Then confirm the three font URLs are still 200.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add -A src public .storybook docs
@@ -141,19 +141,19 @@ git commit -m "refactor: compile the global styles from src/styles as SCSS"
 - Consumes: `src/styles/` as the partials root, and `$WS/compare-css.mjs`/`baseline.css` from Task 1.
 - Produces: the convention that every style block carries `lang="scss"`, which Task 3 finishes for the remaining 7.
 
-- [ ] **Step 1: Write `$WS/compare-page-css.mjs`**
+- [x] **Step 1: Write `$WS/compare-page-css.mjs`**
 
 The same comparison as Task 1, but it takes two build directories and, for every `**/*.html` in each, extracts all CSS (inline `<style>` blocks plus every `<link rel="stylesheet">` resolved against the build root) and compares the ordered rule list per page. It must normalise away `/_astro/<name>.<hash>.css` asset names so a re-hashed bundle is not reported as a difference, and it must ignore markup entirely — the built markup is **not** reproducible, because `ArticleCover.astro:15` draws its rotation from `Math.random()`.
 
-- [ ] **Step 2: Capture the before state**
+- [x] **Step 2: Capture the before state**
 
 Copy `build/` to `$WS/before-build/`.
 
-- [ ] **Step 3: Convert the 16 blocks**
+- [x] **Step 3: Convert the 16 blocks**
 
 For each file in the list above, change `<style>` to `<style lang="scss">`. Nothing inside the block changes.
 
-- [ ] **Step 4: Build and prove no CSS changed**
+- [x] **Step 4: Build and prove no CSS changed**
 
 ```bash
 npm run build
@@ -162,7 +162,7 @@ node "$WS/compare-page-css.mjs" "$WS/before-build" build
 
 Expected: exit 0 — every page's rule list identical. This is the check that a component's scoped styles survived the preprocessor.
 
-- [ ] **Step 5: Prove Storybook still renders those components**
+- [x] **Step 5: Prove Storybook still renders those components**
 
 ```bash
 npx vitest run --project storybook
@@ -170,11 +170,11 @@ npx vitest run --project storybook
 
 Expected: 13 files / 42 tests pass. The framework will now emit `Skipping <style lang="scss">` for each converted component.
 
-- [ ] **Step 6: Filter the framework's now-stale warning**
+- [x] **Step 6: Filter the framework's now-stale warning**
 
 In `.storybook/preview.js`, wrap `console.warn` once so a message containing `[storybook-astro] Skipping <style lang="scss">` is dropped, and everything else passes through to the original. Add a comment naming `.storybook/component-scss.js` as the reason the message is false.
 
-- [ ] **Step 7: Verify the filter is narrow**
+- [x] **Step 7: Verify the filter is narrow**
 
 ```bash
 npx vitest run --project storybook
@@ -182,7 +182,7 @@ npx vitest run --project storybook
 
 Expected: no `Skipping <style lang="scss">` lines in the output. Temporarily confirm the filter is not swallowing everything by checking a known unrelated warning still appears, then revert that check.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add .storybook src
@@ -203,7 +203,7 @@ git commit -m "refactor: use <style lang=\"scss\"> in every plain style block"
 - Consumes: the convention and pipeline from Tasks 1–2.
 - Produces: the finished migration — all 25 style blocks on SCSS — and the written convention in `AGENTS.md`.
 
-- [ ] **Step 1: Capture the computed colours before converting**
+- [x] **Step 1: Capture the computed colours before converting**
 
 Serve `build/` and record, with `agent-browser`, the computed values that these components drive. Write them to `$WS/vars-before.json`:
 
@@ -215,11 +215,11 @@ Serve `build/` and record, with `agent-browser`, the computed values that these 
 | `/articles/align-ai-align-humans` | `.datetime-bug`-adjacent element / `.date-button` | `background-color` |
 | any article page | the `.article-header` element's `--section_color_css` inline value | as declared |
 
-- [ ] **Step 2: Convert the 7 blocks**
+- [x] **Step 2: Convert the 7 blocks**
 
 Add `lang="scss"` to each, preserving the existing directive and its exact expression: `<style lang="scss" define:vars={{ section_color }}>` and so on, and `<style lang="scss" is:global>` for `IdeaBox`. Do not touch the `define:vars` on `Disqus`'s `<script>`.
 
-- [ ] **Step 3: Build and prove no CSS changed**
+- [x] **Step 3: Build and prove no CSS changed**
 
 ```bash
 npm run build
@@ -228,19 +228,19 @@ node "$WS/compare-page-css.mjs" "$WS/before-build" build
 
 Expected: exit 0. Note `$WS/before-build/` still holds the pre-Task-2 state, so also re-copy `build/` afterwards if a fresh comparison base is wanted.
 
-- [ ] **Step 4: Prove the `define:vars` values still resolve**
+- [x] **Step 4: Prove the `define:vars` values still resolve**
 
 Re-serve and record the same computed values as Step 1, then compare against `$WS/vars-before.json`. Expected: identical, and none is empty, `rgba(0, 0, 0, 0)` or `none` where it previously held a colour — a `var(--x)` that stopped resolving is exactly this failure.
 
-- [ ] **Step 5: Prove `is:global` still applies globally**
+- [x] **Step 5: Prove `is:global` still applies globally**
 
 In the browser, render a page that includes `IdeaBox` and assert its rules take effect outside the component's own subtree (the property must compute to the styled value, not its initial value).
 
-- [ ] **Step 6: Record the convention in `AGENTS.md`**
+- [x] **Step 6: Record the convention in `AGENTS.md`**
 
 Add to the content/structure notes: global styles are `src/styles/*.scss` with `house.scss` as the entry (imported by `Layout.astro`) and `_`-prefixed partials; every component style block uses `<style lang="scss">` even when it needs no SCSS feature, because Storybook's component-styling pipeline keys off the `lang`; components may `@use '../styles/<partial>' as *;` to share mixins and variables; fonts are referenced as absolute `/fonts/…`; `.storybook/component-scss.js` is what makes component SCSS render in Storybook, and the framework's `Skipping <style lang="scss">` warning is expected and filtered.
 
-- [ ] **Step 7: Full verification**
+- [x] **Step 7: Full verification**
 
 ```bash
 npm run build                                  # 155 pages
@@ -249,7 +249,7 @@ npx vitest run --project storybook             # 13 files / 42 tests
 npm run storybook:build                        # succeeds
 ```
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src AGENTS.md
