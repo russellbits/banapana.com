@@ -3,9 +3,9 @@ import { get_section_properties } from '@scripts/banapana_config.js'
 import { Image } from 'astro:assets'
 import genericCover from '../assets/images/cover-generic-preview.jpg'
 
-const { title, link, subtitle, section, author, published } = Astro.props
+const { title, link, subtitle, section, author, published, basePath = '/articles', showAuthor = true } = Astro.props
 const { section_label, section_color } = get_section_properties(section)
-const cleanLink = link.startsWith('/') ? link : `/articles/${link}`
+const cleanLink = link.startsWith('/') ? link : `${basePath}/${link}`
 const date = new Date(published)
 const formattedDate = date.toLocaleDateString('en-US', {
   month: 'short',
@@ -32,7 +32,7 @@ const coverImageAsset = coverImages[targetImagePath]?.default || genericCover;
     {section_label && <h3><a href={`/section/${section}`}>Dept. of {section_label}</a></h3>}
     {subtitle && <h2>{subtitle}</h2>}
 
-    <p>{formattedDate} ☕️ {author}</p>
+    <p>{showAuthor ? (<>{formattedDate} ☕️ {author}</>) : formattedDate}</p>
 </div>
 
 <!-- Note to self: this variable injection isn't doing anything here; I want to remember the technique. -->

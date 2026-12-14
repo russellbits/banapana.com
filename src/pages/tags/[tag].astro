@@ -2,54 +2,48 @@
 import Layout from '@layouts/Layout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
-import { getPublishedCollection } from '@scripts/utils'
+import { getPublishedFeed, normalizeTag } from '@scripts/utils'
+import { collectTags, sortByPublishedDesc } from '@scripts/feed'
 
 export async function getStaticPaths() {
-  const allArticles = await getPublishedCollection('articles');
+  const feed = await getPublishedFeed();
 
-  // 1. Gather all tags from all articles, flattening array properties and skipping undefined values
-  const allTags = allArticles.flatMap(article => article.data?.tags || []);
+  // One route per *normalized* tag, so a frontmatter `AI` and a frontmatter `ai`
+  // cannot produce two pages for one concept. Tags are normalized in the mixin
+  // schema; article tags are normalized here for the same reason.
+  const uniqueTags = collectTags(feed.map(item => item.entry));
 
-  // 2. Filter out duplicates to generate a unique list of tags
-  const uniqueTags = [...new Set(allTags)];
-
-  // 3. Map over each unique tag to create a dedicated route configuration
   return uniqueTags.map(tag => {
-    // Filter down to only the articles containing this specific tag
-    const filteredArticles = allArticles.filter(article =>
-      article.data?.tags?.includes(tag)
+    const items = feed.filter(item =>
+      (item.entry.data?.tags ?? []).some(itemTag => normalizeTag(itemTag) === tag)
     );
 
     return {
       params: { tag },
-      props: { articles: filteredArticles }
+      props: { items }
     };
   });
 }
 
 const { tag } = Astro.params;
-const { articles } = Astro.props;
+const { items } = Astro.props;
 
-// Sort the pre-filtered articles from newest to oldest by timestamp
-const sortedArticles = articles.sort((a, b) =>
-  new Date(b.data.published).getTime() - new Date(a.data.published).getTime()
-);
+const sortedItems = sortByPublishedDesc(items, item => item.entry.data);
 ---
 <Layout pageTitle={tag}>
     <BasicHeader tag={tag} />
     <div class="gallery">
-        {sortedArticles.map((article) => {
-            const safeId = article.id || article.slug || article.url?.split('/').pop() || '';
-            return (
-                <ArticlePreview
-                title={article.data?.title || article.frontmatter?.title}
-                subtitle={article.data?.subtitle || article.frontmatter?.subtitle}
-                link={safeId}
-                section={article.data?.section || article.frontmatter?.section}
-                author={article.data?.author || article.frontmatter?.author}
-                published={article.data?.published || article.frontmatter?.published}
-                />
-            );
-        })}
+        {sortedItems.map((item) => (
+            <ArticlePreview
+                title={item.entry.data.title}
+                subtitle={item.entry.data.subtitle}
+                link={item.entry.id}
+                basePath={item.basePath}
+                section={item.entry.data.section}
+                author={item.entry.data.author}
+                published={item.entry.data.published}
+                showAuthor={item.kind !== 'mixin'}
+            />
+        ))}
     </div>
 </Layout>

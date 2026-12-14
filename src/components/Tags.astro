@@ -1,10 +1,12 @@
 ---
+import { normalizeTag } from '@scripts/tags';
+
 const { tags, sectionColor } = Astro.props
 ---
 
 <div id="tags">
     {tags && tags.map((tag, index) => (
-        <a class="tag" href={`/tags/${tag.replace(/\s+/g, '+')}`}>
+        <a class="tag" href={`/tags/${normalizeTag(tag)}`}>
         {tag.replace(/\+/g, ' ').replace(/\_/g, ' ')}
         </a>
     ))}
