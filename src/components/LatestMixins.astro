@@ -1,0 +1,14 @@
+---
+import { getPublishedCollection } from '@scripts/utils.ts';
+import { sortByPublishedDesc } from '@scripts/feed';
+import MixinEntry from '@components/MixinEntry.astro';
+
+const mixins = await getPublishedCollection('mixins');
+const latest = sortByPublishedDesc(mixins).slice(0, 5);
+---
+{latest.length > 0 && (
+  <section id="latest-mixins">
+    <h2 class="mixins-heading"><a href="/mixins">Latest Mixins</a></h2>
+    {latest.map(entry => <MixinEntry entry={entry} />)}
+  </section>
+)}

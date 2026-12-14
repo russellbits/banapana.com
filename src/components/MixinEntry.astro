@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import DateTimeBug from '@components/DateTimeBug.astro';
+import { get_section_properties } from '@scripts/banapana_config.js';
+
+const { entry } = Astro.props;
+const { section_label, section_color } = get_section_properties(entry.data.section);
+const { Content } = await render(entry);
+---
+<!-- The rendered body sits inside <article> so the global article.css typography
+     (article p, article img, headings) applies, exactly as it does on the mixin's
+     own page. The scoped rule below undoes only the full-page article box. -->
+<article class="mixin-entry-body">
+  <header>
+    <h2><a href={`/mixins/${entry.id}`}>{entry.data.title}</a></h2>
+    <p class="meta">
+      <DateTimeBug timestamp={entry.data.published} section_slug={entry.data.section} />
+      <a href={`/section/${entry.data.section}`}>Dept. of {section_label}</a>
+    </p>
+  </header>
+  <Content />
+</article>
+
+<style define:vars={{ section_color }}>
+  .mixin-entry-body {
+    min-height: auto;
+    max-width: 100%;
+    padding: 0;
+    margin: 0 0 2rem;
+  }
+
+  .mixin-entry-body h2 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+
+  .mixin-entry-body h2 a {
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .mixin-entry-body h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .mixin-entry-body .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-indent: 0;
+    margin: 0 0 0.5rem;
+  }
+
+  .mixin-entry-body .meta a {
+    font-family: 'Fira Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: rgb(var(--section_color));
+  }
+</style>
