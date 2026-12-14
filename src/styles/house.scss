@@ -1,5 +1,5 @@
-@import url('./article.css');
-@import url('./uberlinks.css');
+@use './article';
+@use './uberlinks';
 
 /* ============================================================
    Color System — CSS Custom Properties
@@ -49,20 +49,20 @@
    ============================================================ */
 @font-face {
 	font-family: 'Roboto Slab';
-	src: url('../fonts/RobotoSlab-VariableFont.woff2') format('woff2');
+	src: url('/fonts/RobotoSlab-VariableFont.woff2') format('woff2');
 	font-weight: 100 900;
 	font-display: swap;
 }
 
 @font-face {
 	font-family: 'Fira Code';
-	src: url('../fonts/FiraCode-Regular.woff2') format('woff2');
+	src: url('/fonts/FiraCode-Regular.woff2') format('woff2');
 	font-weight: 400;
 	font-display: swap;
 }
 @font-face {
 	font-family: 'Fira Code';
-	src: url('../fonts/FiraCode-Medium.woff2') format('woff2');
+	src: url('/fonts/FiraCode-Medium.woff2') format('woff2');
 	font-weight: 500;
 	font-display: swap;
 }
