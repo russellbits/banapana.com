@@ -32,10 +32,14 @@ import LatestMixins from '@components/LatestMixins.astro';
 // Named areas rather than column numbers: the mixins are first in the source, and an
 // explicit `grid-column` on the first item makes auto-placement push the other into
 // row 2 — a vertical stack — because grid auto-placement never moves backwards.
+//
+// The mixins take the first two of the three columns and the essays the last, which
+// also makes the desktop visual order match the source order (mixins first) and the
+// order the stack uses on narrow screens.
 #index {
     display: grid;
-    grid-template-columns: 1fr 2fr;
-    grid-template-areas: 'articles mixins';
+    grid-template-columns: 2fr 1fr;
+    grid-template-areas: 'mixins articles';
     gap: 24px 15px;
     align-items: start;
     width: 100%;
@@ -44,7 +48,7 @@ import LatestMixins from '@components/LatestMixins.astro';
     padding: 0 16px;
 }
 
-// Essays: one of the three columns, on the left.
+// Essays: the third column, on the right.
 #index > .essays-column {
     grid-area: articles;
 }
@@ -56,7 +60,7 @@ import LatestMixins from '@components/LatestMixins.astro';
     margin: 0;
 }
 
-// Mixins: two of the three columns, on the right.
+// Mixins: the first two of the three columns, on the left.
 #index > :global(#latest-mixins) {
     grid-area: mixins;
     max-width: none;
