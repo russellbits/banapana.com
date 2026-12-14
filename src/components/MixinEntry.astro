@@ -7,7 +7,7 @@ const { entry } = Astro.props;
 const { section_label, section_color } = get_section_properties(entry.data.section);
 const { Content } = await render(entry);
 ---
-<!-- The rendered body sits inside <article> so the global article.css typography
+<!-- The rendered body sits inside <article> so the global _article.scss typography
      (article p, article img, headings) applies, exactly as it does on the mixin's
      own page. The scoped rule below undoes only the full-page article box. -->
 <article class="mixin-entry-body">
