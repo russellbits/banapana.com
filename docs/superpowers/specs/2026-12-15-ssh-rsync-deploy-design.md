@@ -1,7 +1,7 @@
 # Deploy over SSH with rsync — Design
 
 **Date:** 2026-12-15
-**Status:** approved 2026-12-15; Phase 0 (host capability) verified
+**Status:** implemented and verified in production 2026-12-15
 
 ## Intent
 
@@ -142,3 +142,18 @@ No passphrase, as required for non-interactive CI. The public key is installed i
 - **Host key pinning** requires the operator to supply the host key. If it is wrong or missing, deploys fail closed rather than connecting insecurely, which is the intended direction of failure.
 - **ed25519 acceptance is confirmed**, not assumed: the deploy key authenticated as `tropedc@troped.com` on 2026-12-15. The RSA-4096 fallback described in earlier drafts is not needed.
 - **Server-side files are the standing hazard of mirroring.** `--delete` removes anything the build does not produce, so any future hand-placed file (`.htaccess`, `.well-known/` for certificate validation, `cgi-bin/`) needs an `--exclude` in the rsync step. The audit is the tool for spotting these before they bite.
+
+## Outcome (2026-12-15)
+
+Both commits landed and were verified against production.
+
+**Commit A — transport.** Deployed green. `npm ci`, the 42 unit tests, and the 155-page build all passed on the runner, and the rsync upload succeeded. The site had been stale since 2 October, so this published the accumulated release: the mixins feature, seven normalized tag pages, and 151 changed files (every page, from the SCSS migration). Remote went 416 -> 428 files. rsync transferred 461 KB against a 51 MB tree (speedup 61x) rather than re-uploading everything as FTP had. Zero `.DS_Store` files reached the server, confirming the excludes work in production.
+
+**Commit B — mirroring.** Deletion was proven before it was armed, by pushing to a scratch branch and dispatching `dry_run=true` there, so trunk was never at risk. The runner's GNU rsync reported exactly the 12 predicted files plus the 3 directories left empty. The real run then performed exactly that, taking the remote to 416 files, and the site was checked afterwards: the homepage loads `/_astro/Layout.CZ9DTNEK.css` (200), the deleted `/styles/house.css` 404s, and `/`, `/mixins/`, an article page, a tag page, `/rss.xml` and `/colophon/` all return 200.
+
+**Two process notes worth keeping.**
+
+- A maintainer's local `rsync` on macOS is **openrsync**, which supports `--delete` but does **not** report deletions under `--dry-run`. A local deletion audit therefore proves nothing; the audit has to run on the runner. This is why Commit B used a scratch branch rather than a local dry-run.
+- The `.DS_Store` problem is a **two-layer** one. `.gitignore` stops the file being committed, but Astro copies `public/` into `build/` regardless of git status, so it still reaches the deploy. The rsync `--exclude` is what stops it at the boundary. Both layers are needed.
+
+**Follow-ups not done here** (recorded above): the `.htacess` -> `.htaccess` rename, the missing 404 page, the `site:` www/non-www mismatch, and the `tags/marshall_mcLuhan` server-side redirect that is now finally possible.
