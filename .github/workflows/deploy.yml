@@ -8,6 +8,11 @@ on:
   push:
     branches: [trunk]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Report what would change, without writing anything'
+        type: boolean
+        default: false
 
 # Deploys are serialized and never cancelled mid-flight. rsync is more forgiving
 # than the FTP upload it replaced, but a half-finished transfer still leaves the
@@ -94,7 +99,15 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       # `-a` implies `-r`, so `-avz` is the whole switch set: archive, verbose,
-      # compress. `--delete` is deliberately absent for now; see the design doc.
+      # compress.
+      #
+      # `--delete` makes the remote mirror the build, so anything the build does
+      # not produce is removed. That is the point -- it clears the orphans the
+      # old deleteRemote:false FTP deploy left behind forever -- but it also
+      # means any server-side file that must survive needs an --exclude here.
+      # The current removal set was audited before arming; see the design doc.
+      #
+      # Dispatch with dry_run to re-run that audit at any time.
       #
       # The excludes preserve what scripts/deploy.js filtered before it was
       # removed. Astro copies public/ wholesale, including files git ignores, so
@@ -104,9 +117,17 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
           TARGET_DIR: ${{ secrets.TARGET_DIR }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          rsync -avz \
+
+          switches=(-avz --delete)
+          if [ "${DRY_RUN:-}" = "true" ]; then
+            switches+=(--dry-run)
+            echo "::notice::dry_run is set -- reporting changes without writing anything."
+          fi
+
+          rsync "${switches[@]}" \
             --exclude='.DS_Store' \
             --exclude='._*' \
             --exclude='Thumbs.db' \
