@@ -95,6 +95,10 @@ jobs:
 
       # `-a` implies `-r`, so `-avz` is the whole switch set: archive, verbose,
       # compress. `--delete` is deliberately absent for now; see the design doc.
+      #
+      # The excludes preserve what scripts/deploy.js filtered before it was
+      # removed. Astro copies public/ wholesale, including files git ignores, so
+      # a stray .DS_Store on a maintainer's machine would otherwise be published.
       - name: Deploy ./build over SSH with rsync
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -103,6 +107,10 @@ jobs:
         run: |
           set -euo pipefail
           rsync -avz \
+            --exclude='.DS_Store' \
+            --exclude='._*' \
+            --exclude='Thumbs.db' \
+            --exclude='*.tmp' \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             ./build/ \
             "$SSH_USERNAME@$SSH_HOST:$TARGET_DIR/"
