@@ -34,7 +34,8 @@ Run from the project root.
 | `npm run test:unit` | Node `unit` project — fast tests for pure logic in `src/scripts/*.test.ts`. |
 | `npm run storybook` | Storybook dev server on port 6006. |
 | `npm run storybook:build` | Static Storybook build (`storybook-static/`, gitignored). |
-| `npm run deploy` | `npm run build` then `node scripts/deploy.js` — FTP upload. |
+
+There is no local deploy command. Deployment runs in CI on push to `trunk` — see Deployment.
 
 ## Project structure
 
@@ -52,7 +53,7 @@ src/
                         tags.ts (normalizeTag), feed.ts (sort/paginate/format/excerpt helpers)
   stories/              generic Storybook examples
 public/                 static assets
-scripts/deploy.js       FTP deploy (ftp-deploy, reads .env)
+.github/workflows/      deploy.yml — build, test, and rsync ./build to the host on push to trunk
 ```
 
 Path aliases (from `tsconfig.json`, extends `astro/tsconfigs/strict`): `@components/*`, `@scripts/*`, `@layouts/*`.
@@ -90,11 +91,17 @@ Short, social-first pieces that live on the site as first-class content. They fo
 `.env` is gitignored and holds secrets — never commit or print it:
 
 - `SHOW_DRAFTS` — controls draft visibility (see above)
-- `FTP_HOST`, `FTP_PORT`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_PATH` — FTP deploy target
+
+Deploy credentials are **not** in `.env`. They are GitHub Actions repository secrets (`SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `TARGET_DIR`) — see Deployment.
 
 ## Deployment
 
-`npm run deploy` builds and uploads `./build` to the FTP host (`scripts/deploy.js`). Deploy is **not** atomic and does not delete remote files (`deleteRemote: false`); stale remote files persist.
+Pushing to `trunk` (the default branch) runs `.github/workflows/deploy.yml`: it installs, runs `npm run test:unit`, builds, and mirrors `./build` to the host over SSH with `rsync`. There is no local deploy command.
+
+- **Target.** `TARGET_DIR` is the site docroot, `/home/tropedc/domains/banapana.com/public_html` on `troped.com`. The parent `domains/banapana.com` also holds `stats/`, `logs/`, `.htpasswd/`, `public_ftp/` and a `private_html` symlink — pointing `TARGET_DIR` at the parent instead of `public_html` would mirror the build over those and take the site down.
+- **Host key is pinned** with `SSH_KNOWN_HOSTS` (the server's ed25519 key). The host runs OpenSSH 7.4 and also offers an `ssh-rsa` key, which must **not** be used: OpenSSH 8.8+ clients refuse SHA-1 signatures. `StrictHostKeyChecking=yes` is set, so a wrong or missing pin fails closed rather than connecting insecurely.
+- **The remote mirrors the build** (`--delete`), so anything on the server the build does not produce is removed. Anything that must survive a deploy needs an `--exclude` pattern in the rsync step.
+- Deploys are serialized (`cancel-in-progress: false`) and never cancelled mid-transfer.
 
 ## Editorial work
 

@@ -12,7 +12,6 @@
     "astro": "astro",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
-    "deploy": "npm run build && node scripts/deploy.js",
     "test:unit": "vitest run --project unit"
   },
   "dependencies": {
@@ -34,8 +33,6 @@
     "@storybook/html-vite": "^10.4.6",
     "@vitest/browser-playwright": "^4.1.10",
     "@vitest/coverage-v8": "^4.1.10",
-    "dotenv": "^17.4.2",
-    "ftp-deploy": "^2.4.7",
     "playwright": "^1.61.1",
     "remark-attributes": "^0.4.4",
     "storybook": "^10.4.6",

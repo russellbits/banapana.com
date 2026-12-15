@@ -1,16 +1,17 @@
 name: Deploy
 
 # `trunk` is the default branch and is treated as production: every push that
-# lands on it builds the site and uploads ./build over FTP. `workflow_dispatch`
-# exists so a deploy can be re-run from the Actions tab without an empty commit.
+# lands on it builds the site and mirrors ./build to the host over SSH.
+# `workflow_dispatch` exists so a deploy can be re-run from the Actions tab
+# without an empty commit.
 on:
   push:
     branches: [trunk]
   workflow_dispatch:
 
-# FTP uploads are not atomic and scripts/deploy.js runs with deleteRemote:false,
-# so two deploys overlapping would interleave writes and leave the live site in a
-# half-updated state. Queue instead of cancelling: never kill an upload in flight.
+# Deploys are serialized and never cancelled mid-flight. rsync is more forgiving
+# than the FTP upload it replaced, but a half-finished transfer still leaves the
+# site inconsistent, so a second push queues rather than interrupts.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -21,24 +22,23 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # A hung FTP connection would otherwise sit for the 360 minute default.
     timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7
 
-      # Fail before installing and building if the deploy credentials are absent.
-      # Without this the failure surfaces much later as an opaque FTP auth error.
-      # FTP_PORT and FTP_PATH are intentionally not required: scripts/deploy.js
-      # falls back to port 21 and /public_html.
+      # Fail before installing and building if credentials are absent. Without
+      # this the failure surfaces much later as an opaque SSH auth error.
       - name: Check that deploy secrets are configured
         env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          TARGET_DIR: ${{ secrets.TARGET_DIR }}
         run: |
           missing=""
-          for name in FTP_HOST FTP_USERNAME FTP_PASSWORD; do
+          for name in SSH_HOST SSH_USERNAME SSH_PRIVATE_KEY SSH_KNOWN_HOSTS TARGET_DIR; do
             if [ -z "${!name}" ]; then
               missing="$missing $name"
             fi
@@ -60,9 +60,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Fast pure-logic suite (src/scripts/*.test.ts under the `unit` vitest project,
-      # node environment, no browser). Gated here so a broken helper fails the run in
-      # under a second instead of reaching the live site.
+      # Fast pure-logic suite (src/scripts/*.test.ts under the `unit` vitest
+      # project, node environment, no browser). Gated here so a broken helper
+      # fails the run in under a second instead of reaching the live site.
       - name: Run unit tests
         run: npm run test:unit
 
@@ -73,11 +73,36 @@ jobs:
           # import.meta.env.DEV is false. Set explicitly so the intent is legible.
           SHOW_DRAFTS: 'false'
 
-      - name: Upload ./build over FTP
-        run: node scripts/deploy.js
+      # SSH_KNOWN_HOSTS is required rather than optional: without a pinned host
+      # key the connection cannot be verified, and silently falling back to
+      # ssh-keyscan would trade that away for convenience. Fail closed instead.
+      #
+      # The pinned key is the server's ed25519 host key. The host also offers an
+      # ssh-rsa key, which must NOT be used: it is OpenSSH 7.4, and OpenSSH 8.8+
+      # clients refuse ssh-rsa/SHA-1 signatures by default.
+      - name: Configure SSH
         env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_PORT: ${{ secrets.FTP_PORT }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_PATH: ${{ secrets.FTP_PATH }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      # `-a` implies `-r`, so `-avz` is the whole switch set: archive, verbose,
+      # compress. `--delete` is deliberately absent for now; see the design doc.
+      - name: Deploy ./build over SSH with rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          TARGET_DIR: ${{ secrets.TARGET_DIR }}
+        run: |
+          set -euo pipefail
+          rsync -avz \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            ./build/ \
+            "$SSH_USERNAME@$SSH_HOST:$TARGET_DIR/"
