@@ -60,6 +60,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Fast pure-logic suite (src/scripts/*.test.ts under the `unit` vitest project,
+      # node environment, no browser). Gated here so a broken helper fails the run in
+      # under a second instead of reaching the live site.
+      - name: Run unit tests
+        run: npm run test:unit
+
       - name: Build
         run: npm run build
         env:
