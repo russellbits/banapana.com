@@ -79,23 +79,34 @@ export function collectTags(entries: { data: { tags?: string[] } }[]): string[] 
  * turn `web_development` into `webdevelopment`.
  */
 /**
+ * The zone that renders a date-only frontmatter value back as the date written.
+ *
+ * `published: 2026-06-17` is coerced by `z.coerce.date()` to UTC midnight, so
+ * formatting it in UTC yields the 17th, while formatting it in any zone behind
+ * UTC yields the 16th. Article previews therefore default to this instead of
+ * the machine timezone, which made one commit render different dates on a
+ * laptop and on the CI runner.
+ */
+export const DATE_ONLY_TIMEZONE = 'UTC';
+
+/**
  * Preview date: `MMM d, yyyy` upper-cased, e.g. `DEC 19, 2023`.
  *
  * Returns `''` for a missing or unparseable date — a preview must never render
- * the string "Invalid Date". With no `timeZone` the machine timezone is used,
- * which is what article previews have always done; mixin previews pass
- * `SITE_TIMEZONE` so they cannot disagree with the mixin's own page.
+ * the string "Invalid Date". The default zone is `DATE_ONLY_TIMEZONE` rather
+ * than the machine's; mixin previews pass `SITE_TIMEZONE` explicitly so they
+ * cannot disagree with the mixin's own page.
  */
 export function formatPreviewDate(
   published: Date | string | number | null | undefined,
-  timeZone?: string,
+  timeZone: string = DATE_ONLY_TIMEZONE,
 ): string {
   if (published === undefined || published === null || published === '') return '';
   const date = published instanceof Date ? published : new Date(published);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric',
-    ...(timeZone ? { timeZone } : {}),
+    timeZone,
   }).toUpperCase();
 }
 

@@ -66,6 +66,7 @@ Path aliases (from `tsconfig.json`, extends `astro/tsconfigs/strict`): `@compone
 - `section` is one of `fabertising`, `its_thinking`, `design_science`, `made_you_look`, `mind_control`, `social_butterfly`, `banapana` (default `banapana`). Section labels, colors, gradients, and SVG assets live in `src/scripts/banapana_config.js` (`SECTIONS` / `get_section_properties`). Extra frontmatter keys (e.g. `column`) are currently tolerated by Zod but are not part of the schema.
 - Drafts: `status: draft` entries are filtered out by `getPublishedCollection()` in `src/scripts/utils.ts`. In dev, drafts show unless `SHOW_DRAFTS=false`; in production only `status !== 'draft'` is published.
 - Word count is computed in `src/pages/articles/[...slug].astro` from `entry.body`, so the article body must be retained by the loader.
+- **Article dates render in UTC**, via `DATE_ONLY_TIMEZONE` in `src/scripts/feed.ts`. `published: 2026-06-17` is coerced by `z.coerce.date()` to UTC midnight, so formatting it in any zone *behind* UTC shows the previous day. Mixins use `SITE_TIMEZONE` instead because their `published` carries a real time of day. The zone must always be passed explicitly: `toLocaleDateString` silently falls back to the build machine's zone, which is how article previews came to show a different date on a laptop than on the CI runner. `formatPreviewDate` defaults to `DATE_ONLY_TIMEZONE` so a missed call site cannot regress, but `FeaturedArticleHero` calls `toLocaleDateString` directly and must set it by hand.
 
 ### Mixins
 

@@ -4,7 +4,7 @@ import Layout from '@layouts/PageLayout.astro'
 import ArticlePreview from '@components/ArticlePreview.astro'
 import BasicHeader from '@components/BasicHeader.astro'
 import { getPublishedFeed } from '@scripts/utils.ts';
-import { SITE_TIMEZONE, sortByPublishedDesc } from '@scripts/feed';
+import { DATE_ONLY_TIMEZONE, SITE_TIMEZONE, sortByPublishedDesc } from '@scripts/feed';
 import { get_section_properties } from '@scripts/banapana_config.js'
 
 export async function getStaticPaths() {
@@ -59,7 +59,7 @@ const sortedItems = sortByPublishedDesc(items, item => item.entry.data);
                 author={item.entry.data.author}
                 published={item.entry.data.published}
                 showAuthor={item.kind !== 'mixin'}
-                timeZone={item.kind === 'mixin' ? SITE_TIMEZONE : undefined}
+                timeZone={item.kind === 'mixin' ? SITE_TIMEZONE : DATE_ONLY_TIMEZONE}
             />
         ))
         )}

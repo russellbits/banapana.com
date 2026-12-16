@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import { SITE_INFO, get_section_properties } from '@scripts/banapana_config.js';
+import { DATE_ONLY_TIMEZONE } from '@scripts/feed';
 import BanapanaLogo from '@components/BanapanaLogo.astro'
 
 const featured_slug = SITE_INFO.featured_article;
@@ -36,8 +37,13 @@ try {
 const parsed_date = published instanceof Date ? published : new Date(published);
 const is_valid_date = !isNaN(parsed_date.getTime());
 
+// `timeZone` is required here: without it `toLocaleDateString` falls back to the
+// build machine's zone, so a date-only value renders a day earlier on a laptop
+// than on the UTC CI runner. This is the most prominent date on the site.
 const formatted_date = is_valid_date
-  ? parsed_date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  ? parsed_date.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric', timeZone: DATE_ONLY_TIMEZONE,
+    })
   : 'No Date';
 
 const machine_date = is_valid_date ? parsed_date.toISOString() : '';

@@ -6,6 +6,25 @@ import {
 
 const at = (iso: string) => ({ data: { published: new Date(iso) } });
 
+/**
+ * Runs `fn` with the process timezone forced to `tz`, then restores it.
+ *
+ * Node re-reads `process.env.TZ` at call time, so this is enough to simulate a
+ * differently-configured build machine. The restore must `delete` rather than
+ * assign when there was no original value: assigning `undefined` would set the
+ * variable to the literal string "undefined".
+ */
+const withMachineTimeZone = <T>(tz: string, fn: () => T): T => {
+  const original = process.env.TZ;
+  process.env.TZ = tz;
+  try {
+    return fn();
+  } finally {
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
+  }
+};
+
 describe('formatMixinDateTime', () => {
   it('renders MMM d HH:mm in site timezone', () =>
     expect(formatMixinDateTime(new Date('2026-03-05T14:30:00Z'))).toBe('MAR 5 09:30'));
@@ -80,11 +99,23 @@ describe('formatPreviewDate', () => {
     expect(formatPreviewDate('')).toBe(''));
   it('honours an explicit timezone so a preview cannot disagree with DateTimeBug', () =>
     expect(formatPreviewDate(new Date('2026-03-05T02:30:00Z'), SITE_TIMEZONE)).toBe('MAR 4, 2026'));
-  it('leaves the machine timezone in use when none is given', () =>
-    expect(formatPreviewDate(new Date('2026-03-05T14:30:00Z'), undefined))
-      .toBe(new Date('2026-03-05T14:30:00Z').toLocaleDateString('en-US', {
-        month: 'short', day: 'numeric', year: 'numeric',
-      }).toUpperCase()));
+  it('defaults to UTC rather than the machine timezone', () => {
+    // 02:30Z is still the 5th in UTC but already the 4th in New York, so this
+    // distinguishes a fixed default from a machine-dependent one.
+    const nearMidnight = new Date('2026-03-05T02:30:00Z');
+    expect(formatPreviewDate(nearMidnight)).toBe('MAR 5, 2026');
+    expect(withMachineTimeZone('America/New_York', () => formatPreviewDate(nearMidnight)))
+      .toBe('MAR 5, 2026');
+  });
+  it('renders a date-only value identically whatever the build machine timezone is', () => {
+    // Date-only frontmatter coerces to UTC midnight. Under a machine-timezone
+    // default, a build machine behind UTC rendered the previous day, so the same
+    // commit produced different dates on a laptop and on the CI runner.
+    const dateOnly = new Date('2026-06-17T00:00:00Z');
+    const inNewYork = withMachineTimeZone('America/New_York', () => formatPreviewDate(dateOnly));
+    const inUtc = withMachineTimeZone('UTC', () => formatPreviewDate(dateOnly));
+    expect(inNewYork).toBe(inUtc);
+  });
 });
 
 describe('feedDescription', () => {
