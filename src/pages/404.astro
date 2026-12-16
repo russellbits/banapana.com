@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+	<section class="not-found">
+		<p class="code">404</p>
+		<h1>This page isn't here.</h1>
+		<p>
+			Either it moved, or it never existed, or something linked you to a URL it
+			never checked. Which describes rather a lot of the web, lately.
+		</p>
+		<p class="actions">
+			<a href="/">Go to the front page</a>
+		</p>
+	</section>
+</Layout>
+
+<style lang="scss">
+	.not-found {
+		max-width: 42rem;
+		margin: 0 auto;
+		padding: 4rem 1.5rem 6rem;
+
+		h1 {
+			margin: 0.25rem 0 1rem;
+		}
+
+		.code {
+			font-family: 'Fira Code', monospace;
+			font-size: 3rem;
+			font-weight: 700;
+			line-height: 1;
+			margin: 0;
+			opacity: 0.35;
+		}
+
+		.actions {
+			margin-top: 2rem;
+		}
+	}
+</style>

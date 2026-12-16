@@ -1,0 +1,29 @@
+# Apache/LiteSpeed config for the site root. This file was previously named
+# `.htacess`, which no server reads — so none of it had ever taken effect.
+#
+# It is deployed from `public/`, which Astro copies into `build/` wholesale.
+
+# Ensure UTF-8 encoding
+AddDefaultCharset UTF-8
+
+# Custom 404 page. `src/pages/404.astro` emits /404.html at build time. The two
+# must ship together: if /404.html is missing, Apache answers every not-found
+# with a 500 instead of a 404, which is worse than having no custom page at all.
+ErrorDocument 404 /404.html
+
+# Force HTTPS. The host already does this at the server level, so in practice
+# this is a no-op. Kept as belt-and-braces; it is guarded by `%{HTTPS} off`, so
+# it cannot loop.
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# `/tags/marshall_mcLuhan` differs from its target by letter case alone, which is
+# why astro.config.mjs deliberately omits it: on a case-insensitive build machine
+# (macOS) a generated redirect and the real route collide, and the real page ends
+# up in a directory named with the OLD casing.
+#
+# That reasoning does not apply here. The server is case-sensitive Linux, so the
+# match below hits only the old casing and cannot shadow /tags/marshall_mcluhan/.
+# This is the one tag redirect that has to live server-side.
+RedirectMatch 301 ^/tags/marshall_mcLuhan/?$ /tags/marshall_mcluhan/
